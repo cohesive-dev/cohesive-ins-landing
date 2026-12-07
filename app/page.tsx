@@ -673,15 +673,15 @@ function Industries() {
       { title: "Trucking & Logistics", image: "/industries/trucking-logistics.jpg", desc: "Fleet, cargo, and liability coverage for owner-operators and small fleets.", ratio: 0.25 },
     ],
     [
-      { title: "Retail", image: "/industries/retail.jpg", desc: "Property, liability, and business income coverage for storefronts and retail teams.", ratio: 0.4 },
+      { title: "Roof Repair & Replacement", image: "/industries/roof-repair.jpg", desc: "Liability and completed-operations coverage for tear-offs, re-roofs, and storm repair crews.", ratio: 0.34 },
       { title: "Churches & Worship", image: "/industries/churches.jpg", desc: "General liability and property coverage for churches, synagogues, mosques, and temples.", ratio: 0.32 },
-      { title: "Garages", image: "/industries/garages.jpg", desc: "Garagekeepers liability and equipment coverage for auto repair shops.", ratio: 0.28 },
+      { title: "Tree Service", image: "/industries/tree-service.jpg", desc: "Liability, equipment, and auto coverage for tree trimming, removal, and bucket-truck crews.", ratio: 0.34 },
     ],
   ];
 
   useEffect(() => {
     const alwaysFlipped = ["HVAC", "Roofing", "Painting"];
-    const alwaysNormal = ["Restaurants & Bars", "Plumbing", "Retail"];
+    const alwaysNormal = ["Restaurants & Bars", "Plumbing"];
     const rest = columns
       .flatMap((col) => col.map((p) => p.title))
       .filter((t) => !alwaysFlipped.includes(t) && !alwaysNormal.includes(t));
@@ -702,17 +702,6 @@ function Industries() {
             From the trades to retail to hospitality, we write a wide range of businesses, and know each one inside and out.
           </p>
         </div>
-
-        <nav aria-label="Roofing and tree service insurance guides" className="mb-8 grid gap-4 sm:grid-cols-2">
-          <Link href="/insurance/roofer" className="rounded-xl border border-blue-200 bg-[#F7F9FF] p-5 hover:border-[#2040E7] hover:underline">
-            <span className="block font-bold text-[#131517]">Roofing insurance costs and quotes</span>
-            <span className="mt-1 block text-sm text-[#27455C]">Compare real GL quotes by roofing business size and review the work to describe.</span>
-          </Link>
-          <Link href="/insurance/tree-service" className="rounded-xl border border-blue-200 bg-[#F7F9FF] p-5 hover:border-[#2040E7] hover:underline">
-            <span className="block font-bold text-[#131517]">Tree service insurance costs and quotes</span>
-            <span className="mt-1 block text-sm text-[#27455C]">See real GL price examples and coverage questions for tree crews.</span>
-          </Link>
-        </nav>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {columns.map((col, ci) => (
