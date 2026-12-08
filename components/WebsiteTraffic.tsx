@@ -3,7 +3,8 @@ import {useEffect} from 'react';
 import {usePathname,useSearchParams} from 'next/navigation';
 import {trafficSession} from '@/lib/traffic-session';
 import {captureAttribution,trafficChannel} from '@/lib/attribution';
-/** No URL, search text, answers, IP, contact fields or persistent person ID sent. */
+/** No URL, search text, answers, IP, contact fields or persistent person ID sent. One exception: a direct-mail postcard visit sends
+ * the mailed business's campaign code (below), which identifies the business we mailed, never the visitor's device or contact. */
 export function WebsiteTraffic(){
  const path=usePathname(),query=useSearchParams();
  useEffect(()=>{
