@@ -24,6 +24,7 @@ import { swimmingPoolContent } from "./swimming-pool-content";
 
 import type { Fact, PageContent } from "./data";
 import { priorityStateContent } from "./priority-state-content";
+import { TREE_STATE_GUIDES } from "./tree-state-guides";
 import type { Trade } from "./contractors";
 import { buildContractorNationalBase, finalizeTradePricing, plural } from "./contractors";
 
@@ -447,6 +448,7 @@ export function buildContractorState(cs: ContractorState, t: Trade): PageContent
     stateFacts: stateFacts(cs, t),
     ...(t.slug === "pool" ? swimmingPoolContent(cs.name) : {}),
     ...priorityStateContent(t.slug, cs.slug),
+    ...(t.slug === "tree-service" && TREE_STATE_GUIDES[cs.slug] ? { stateGuide: TREE_STATE_GUIDES[cs.slug] } : {}),
   }, t.slug), t, { name: cs.name, abbr: cs.abbr }, [`Plus ${cs.abbr} licensing, workers' comp and bond rules.`, "Get a quote."]);
   if (t.slug === "pool" && ["texas", "north-carolina"].includes(cs.slug)) {
     return {

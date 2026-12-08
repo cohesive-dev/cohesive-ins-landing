@@ -540,6 +540,16 @@ export type PageContent = {
     note: string;
     table: boolean;
   };
+  // Researched state guide (tree-service state pages, 2026-12-08): licensing, workers' comp, registration,
+  // customer COI terms, local risks and our lowest real state price; legal sections link their official sources.
+  stateGuide?: StateGuide;
+};
+
+export type StateGuide = {
+  heading: string;
+  checkedOn: string;
+  intro: string;
+  sections: { title: string; body: string[]; sources?: { label: string; href: string }[] }[];
 };
 
 // ---- restaurant builder ----------------------------------------------------
