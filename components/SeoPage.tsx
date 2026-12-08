@@ -363,6 +363,36 @@ export default function SeoPage({
         </div>
       </section>
 
+      {/* Researched state guide (tree-service state pages) */}
+      {content.stateGuide && (
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 lg:py-14" aria-labelledby="state-guide">
+          <h2 id="state-guide" className="text-2xl lg:text-3xl font-extrabold text-[#131517] mb-3">
+            {content.stateGuide.heading}
+          </h2>
+          <p className="max-w-3xl mb-2 text-[15px] text-[#27455C] leading-relaxed">{content.stateGuide.intro}</p>
+          <p className="max-w-3xl mb-8 text-sm text-[#6B6D71]">Sources checked <time dateTime={content.stateGuide.checkedOn}>{new Date(`${content.stateGuide.checkedOn}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}</time>. Laws and local rules change; confirm with the linked agency before relying on them.</p>
+          <div className="max-w-3xl space-y-8">
+            {content.stateGuide.sections.map((s) => (
+              <div key={s.title}>
+                <h3 className="text-lg font-extrabold text-[#131517] mb-1.5">{s.title}</h3>
+                {s.body.map((para) => (
+                  <p key={para} className="text-[15px] text-[#27455C] leading-relaxed mb-2">{para}</p>
+                ))}
+                {s.sources && s.sources.length > 0 && (
+                  <ul className="mt-1 space-y-1">
+                    {s.sources.map((src) => (
+                      <li key={src.href}>
+                        <a href={src.href} className="text-sm font-semibold text-[#2040E7] hover:underline" rel="noopener">{src.label} →</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* State facts */}
       {content.stateFacts.length > 0 && stateFactsHeading && (
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 lg:py-14">
