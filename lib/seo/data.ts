@@ -541,7 +541,7 @@ export type PageContent = {
     table: boolean;
   };
   // Researched state guide (tree-service state pages, 2026-12-08): licensing, workers' comp, registration,
-  // customer COI terms, local risks and our lowest real state price, each section with its official sources.
+  // customer COI terms, local risks and our lowest real state price; legal sections link their official sources.
   stateGuide?: StateGuide;
 };
 

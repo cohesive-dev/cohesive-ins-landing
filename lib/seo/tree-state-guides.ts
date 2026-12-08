@@ -9,8 +9,10 @@ import type { StateGuide } from "./data";
 
 const CHECKED_ON = "2026-12-08";
 
-const priceBody = (state: string, boundLine: string) => [
-  `The lowest tree-service general liability price we have for ${state} is a $1,271.18 per year claims-made quote with $1 million each claim and $2 million aggregate limits, rated as tree trimming on about $150,000 to $200,000 of yearly gross receipts with no subcontractors. It is one real quote, not a ${state} average or rate. ${boundLine}`,
+// N = count of QC-verified $1,271.18 claims-made tree GL quotes in the state (read-only CRM, 2026-12-08).
+// These are separate applications from the national ~$300K example in contractors.ts; same premium.
+const priceBody = (state: string, quotes: number, boundLine: string) => [
+  `The lowest tree-service general liability price we have seen in ${state} is $1,271.18 per year for claims-made coverage with $1 million each claim and $2 million aggregate limits. We have ${quotes} real ${state} quotes at that price, on tree-service applications with about $150,000 to $200,000 of yearly gross receipts and no subcontractors. That is our lowest real price, not a ${state} average or rate. ${boundLine}`,
   `The lowest occurrence-form quote we have in ${state} is $1,706.85 per year. Removals, climbing heights, crane use, payroll and claims history can all raise the price.`,
 ];
 
@@ -69,7 +71,8 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
         title: "Lowest real Georgia price",
         body: priceBody(
           "Georgia",
-          "It was quoted, not bound. The lowest Georgia tree policy we have bound was claims-made general liability at $1,371.18 per year in November 2026.",
+          20,
+          "None of those quotes has been bound. Georgia tree services have bound claims-made general liability with us at $1,371.18 per year, in November and December 2026.",
         ),
       },
     ],
@@ -130,7 +133,7 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
       },
       {
         title: "Lowest real Illinois price",
-        body: priceBody("Illinois", "It was quoted, not bound."),
+        body: priceBody("Illinois", 8, "None of those quotes has been bound yet."),
       },
     ],
   },
@@ -194,7 +197,7 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
       },
       {
         title: "Lowest real Pennsylvania price",
-        body: priceBody("Pennsylvania", "It was quoted, not bound."),
+        body: priceBody("Pennsylvania", 20, "None of those quotes has been bound yet."),
       },
     ],
   },
@@ -254,7 +257,7 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
       },
       {
         title: "Lowest real Wisconsin price",
-        body: priceBody("Wisconsin", "It was quoted, not bound."),
+        body: priceBody("Wisconsin", 7, "None of those quotes has been bound yet."),
       },
     ],
   },
@@ -316,7 +319,8 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
         title: "Lowest real New Jersey price",
         body: priceBody(
           "New Jersey",
-          "It was quoted, not bound. The lowest New Jersey tree policy we have bound was claims-made general liability at $1,371.18 per year in December 2026, which meets the Board's $1 million minimum.",
+          9,
+          "None of those quotes has been bound. A New Jersey tree service bound claims-made general liability with us at $1,371.18 per year in December 2026, which meets the Board's $1 million minimum.",
         ),
       },
     ],
@@ -374,7 +378,8 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
         title: "Lowest real Colorado price",
         body: priceBody(
           "Colorado",
-          "A Colorado tree service with no employees bound claims-made general liability at that $1,271.18 price in November 2026, which meets the Colorado Springs $1 million and $2 million minimums.",
+          8,
+          "One of those Colorado quotes was bound in November 2026, for a tree service with no employees on $200,000 of receipts. Its limits meet the Colorado Springs $1 million and $2 million minimums.",
         ),
       },
     ],
