@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Direct-mail postcard art (Kevin 2026-12-08): DocuPost fetches these by URL; keep them out of search results.
+  async headers() {
+    return [{ source: "/pc/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noimageindex" }] }];
+  },
   // /sitemap.xml (the URL already submitted to Search Console and Bing) serves the sitemap index.
   // A route at app/sitemap.xml would collide with app/sitemap.ts (generateSitemaps), so the index
   // lives at /sitemap-index.xml and this rewrite keeps the old URL answering with it.
