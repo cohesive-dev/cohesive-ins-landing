@@ -68,6 +68,11 @@ export const TRADE_PRICES: Record<string, TradePrice> = {
   // Restoration: bound occurrence GL, CRM policy cmwoknjnq00050tlce2rnwep8 ($1,798.86, bound 2026-11-23), class printed
   // "Water/ Fire Damage restoration" (no mold remediation). Runner-up: $1,803 QC-verified quote, same class (Texas).
   restoration: { usd: 1799, kind: "bound", line: GL, business: "a water and fire damage restoration company in Arkansas", asOf: "2026-11-24" },
+  // Snow removal (Kevin 2026-12-08 "Sure do everything": real lowest price in snow titles first). Read from the CRM
+  // 2026-12-08: QC-verified claims-made quote q_ext_2479cfd52c3eeec7197d ($783.21, 2026-12-07), class filed as snow removal
+  // ("Snow blowing and removal"), on the client's own $75K revenue and no subcontractors. Same $783.21 on a second snow
+  // account (q_ext_704194f1f73a3670ab94). Lowest bound snow policy is $823.33 (2026-11-02), so this stays labelled a quote.
+  "snow-removal": { usd: 783, kind: "quote", line: "Claims-made general liability", business: "a snow removal business at about $75K revenue", asOf: "2026-12-08" },
   // Insulation stays price-free: no GL quote in the book was rated in an insulation class (checked 2026-11-24).
 };
 
@@ -246,19 +251,53 @@ export function fit(candidates: string[], max: number): string {
   return candidates.find((c) => c.length <= max) ?? [...candidates].sort((a, b) => a.length - b.length)[0];
 }
 
+// State and city titles say what kind of number it is (Kevin 2026-12-08): "Quotes from" for a real quote,
+// "Bound from" only for a policy we wrote. National titles keep their own wording.
+export function fromVerb(p: TradePrice): string {
+  return p.kind === "bound" ? "Bound from" : "Quotes from";
+}
+
+// "claims-made GL" / "occurrence GL" / "GL", for meta descriptions that must stay near 155 characters.
+function shortLine(p: TradePrice): string {
+  const form = /claims-made/i.test(p.line) ? "claims-made " : /occurrence/i.test(p.line) ? "occurrence " : "";
+  return `${form}GL`;
+}
+
+// State/city meta description: the same "quotes from" / "bound from" wording as the title, with the evidence.
+export function pricedPlaceMeta(lead: string, p: TradePrice, tails: string[]): string {
+  const fact = p.kind === "bound"
+    ? `${lead} bound from ${priceText(p)}: a ${shortLine(p)} policy we wrote for ${p.business}.`
+    : `${lead} quotes from ${priceText(p)}: a real ${shortLine(p)} quote for ${p.business}.`;
+  if (fact.length > 155) {
+    // Long business text: keep the verb, price and line, drop the business clause.
+    const short = p.kind === "bound"
+      ? `${lead} bound from ${priceText(p)}: a real ${shortLine(p)} policy we wrote.`
+      : `${lead} quotes from ${priceText(p)}: a real ${shortLine(p)} quote.`;
+    const t = tails.find((x) => `${short} ${x}`.length <= 155);
+    return t ? `${short} ${t}` : short;
+  }
+  const tail = tails.find((t) => `${fact} ${t}`.length <= 155);
+  return tail ? `${fact} ${tail}` : fact;
+}
+
 export function pricedTitle(name: string, p: TradePrice, place?: { name: string; abbr: string; city?: string }): string {
   const price = priceText(p);
   if (place?.city) {
     return fit([
-      `${name} Insurance in ${place.city}, ${place.abbr}: From ${price}`,
-      `${place.city} ${name} Insurance: From ${price}`,
+      `${name} Insurance in ${place.city}, ${place.abbr}: ${fromVerb(p)} ${price}`,
+      `${place.city} ${name} Insurance: ${fromVerb(p)} ${price}`,
+      `${place.city} ${name} Insurance: ${price} ${kindLabel(p)}`,
+      `${place.city} ${name} Insurance: ${price}`,
     ], 60);
   }
   if (place) {
     return fit([
-      `${place.name} ${name} Insurance: From ${price}`,
-      `${name} Insurance in ${place.abbr}: From ${price}`,
+      `${place.name} ${name} Insurance: ${fromVerb(p)} ${price}`,
+      `${name} Insurance in ${place.abbr}: ${fromVerb(p)} ${price}`,
+      `${place.name} ${name} Insurance: ${price} ${kindLabel(p)}`,
+      `${name} Insurance in ${place.abbr}: ${price} ${kindLabel(p)}`,
       `${place.name} ${name} Insurance: ${price}`,
+      `${name} Insurance in ${place.abbr}: ${price}`,
     ], 60);
   }
   return fit([`${name} Insurance from ${price} | Cohesive Insurance`, `${name} Insurance from ${price}`], 60);
@@ -337,8 +376,18 @@ export function withTradePrice(
     heroSub: hasLegacyFloor(c.heroSub)
       ? x?.heroSub ?? `Our lowest real ${p.line.toLowerCase()} price for this trade is ${priceText(p)}, ${kindPhrase(p)}. Tell us about your work and get your own quote in a few minutes.`
       : c.heroSub,
-    metaDescription: slug === "roofer"
+    // The roofer state meta used to call the $1,795 quote claims-made; it is the occurrence quote (2026-12-08).
+    // The national roofer page is left as it was (owned by the roof/tree hub work).
+    metaDescription: slug === "roofer" && opts.place
+      ? pricedPlaceMeta(lead, { ...p, business: "a $377K-revenue roofer" }, ["Residential and commercial roofing included.", "Compare quotes from several carriers."])
+      : slug === "roofer"
       ? `${lead} from ${priceText(p)} in a real claims-made GL quote for a $377K-revenue roofer. Compare its occurrence option.`
+      : opts.place
+      ? pricedPlaceMeta(lead, p, [
+        ...(opts.metaTails ?? []),
+        "Compare quotes from several carriers.",
+        "Get a quote.",
+      ])
       : pricedMeta(lead, p, [
         ...(opts.metaTails ?? []),
         "Compare quotes from several carriers.",
