@@ -25,6 +25,7 @@ import { swimmingPoolContent } from "./swimming-pool-content";
 import type { Fact, PageContent } from "./data";
 import { priorityStateContent } from "./priority-state-content";
 import { TREE_STATE_GUIDES } from "./tree-state-guides";
+import { withRestorationMoldState } from "./restoration-mold-content";
 import type { Trade } from "./contractors";
 import { buildContractorNationalBase, finalizeTradePricing, plural } from "./contractors";
 
@@ -437,7 +438,7 @@ function stateFacts(cs: ContractorState, t: Trade): Fact[] {
 export function buildContractorState(cs: ContractorState, t: Trade): PageContent {
   const base = buildContractorNationalBase(t);
   const floor = `$${t.glFrom}`;
-  const content = finalizeTradePricing(withConstructionHazardReview({
+  const content = withRestorationMoldState(finalizeTradePricing(withConstructionHazardReview({
     ...base,
     title: `${t.name} Insurance in ${cs.name} - Costs from ${floor}/mo`,
     metaDescription: `What ${t.noun} insurance costs in ${cs.name} (from ${floor}/mo), plus ${cs.abbr} licensing, workers' comp, and bond rules. Licensed ${cs.abbr} contractor insurance agency.`,
@@ -449,7 +450,7 @@ export function buildContractorState(cs: ContractorState, t: Trade): PageContent
     ...(t.slug === "pool" ? swimmingPoolContent(cs.name) : {}),
     ...priorityStateContent(t.slug, cs.slug),
     ...(t.slug === "tree-service" && TREE_STATE_GUIDES[cs.slug] ? { stateGuide: TREE_STATE_GUIDES[cs.slug] } : {}),
-  }, t.slug), t, { name: cs.name, abbr: cs.abbr }, [`Plus ${cs.abbr} licensing, workers' comp and bond rules.`, "Get a quote."]);
+  }, t.slug), t, { name: cs.name, abbr: cs.abbr }, [`Plus ${cs.abbr} licensing, workers' comp and bond rules.`, "Get a quote."]), t.slug, cs);
   if (t.slug === "pool" && ["texas", "north-carolina"].includes(cs.slug)) {
     return {
       ...content,

@@ -1,4 +1,5 @@
 import { INSURANCE_SERVICES, getInsuranceService, serviceContent, serviceStateLinks } from "@/lib/seo/service-industries";
+import { RESTORATION_MOLD_SLUGS, restorationMoldLinks } from "@/lib/seo/restoration-mold-content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SeoPage from "@/components/SeoPage";
@@ -148,9 +149,9 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         tradeSlug={trade.slug}
         costHeading={`What ${trade.noun} insurance costs`}
         coverageHeading={`The coverage ${withArticle(trade.noun)} needs`}
-        stateFactsHeading={trade.slug === "fire-sprinkler" ? "What fire sprinkler installers should prepare for a quote" : trade.slug === "roofer" || TREE_FAMILY_SLUGS.includes(trade.slug) ? `What to check before buying ${trade.name.toLowerCase()} insurance` : undefined}
-        relatedLinksHeading={TREE_FAMILY_SLUGS.includes(trade.slug) ? "Tree service insurance by type of work" : undefined}
-        relatedLinks={TREE_FAMILY_SLUGS.includes(trade.slug) ? TREE_FAMILY_LINKS.filter((l) => l.slug !== trade.slug).map((l) => ({ label: l.label, href: `/insurance/${l.slug}` })) : undefined}
+        stateFactsHeading={trade.slug === "fire-sprinkler" ? "What fire sprinkler installers should prepare for a quote" : RESTORATION_MOLD_SLUGS.includes(trade.slug) ? `What to check before buying ${trade.noun} insurance` : trade.slug === "roofer" || TREE_FAMILY_SLUGS.includes(trade.slug) ? `What to check before buying ${trade.name.toLowerCase()} insurance` : undefined}
+        relatedLinksHeading={TREE_FAMILY_SLUGS.includes(trade.slug) ? "Tree service insurance by type of work" : restorationMoldLinks(trade.slug)?.heading}
+        relatedLinks={TREE_FAMILY_SLUGS.includes(trade.slug) ? TREE_FAMILY_LINKS.filter((l) => l.slug !== trade.slug).map((l) => ({ label: l.label, href: `/insurance/${l.slug}` })) : restorationMoldLinks(trade.slug)?.links}
         stateLinksHeading={`${trade.name} insurance by state`}
         breadcrumbs={hub ? [{ label: "Insurance guides", href: "/insurance" }, { label: hub === "roofer" ? "Roofing insurance cost" : "Tree service insurance cost", href: `/insurance/${hub}` }] : undefined}
         hubTop={hub ? <TradeHubSections slug={hub} part="summary" /> : undefined}
