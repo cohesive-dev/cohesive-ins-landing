@@ -7,7 +7,7 @@ const SLUG = "cleaning-and-janitorial-insurance-prices-2026";
 const PATH = `/guides/${SLUG}`;
 const TITLE = "Cleaning and janitorial insurance prices in 2026: real quotes and binds";
 const res = D.segments.residential, com = D.segments.commercial, bound = D.bound.gl;
-const DESCRIPTION = `Real 2026 general liability prices from ${D.businesses} cleaning businesses we quoted: lowest ${usd(D.gl.low)} a year, median ${usd(D.gl.median)}, commercial janitorial median ${usd(com.median)}, $1M/$2M. By state, policy form and bound policy.`;
+const DESCRIPTION = `Real 2026 general liability prices from ${D.gl.n} cleaning businesses we quoted: lowest ${usd(D.gl.low)} a year, median ${usd(D.gl.median)}, commercial janitorial median ${usd(com.median)}, $1M/$2M. By state, policy form and bound policy.`;
 
 export const metadata: Metadata = {
   title: "Cleaning & Janitorial Insurance Prices 2026: Real Data | Cohesive",
@@ -40,7 +40,6 @@ export default function CleaningPriceData() {
     ]}
     drivers={[
       <><strong>Residential vs commercial work.</strong> Commercial janitorial had a median {usd(com.median)}, against {usd(res.median)} for residential cleaning.</>,
-      <><strong>Which market will write you.</strong> The lowest quotes come from a small-business market for owner-operators. Most commercial janitorial quotes came from carriers whose prices start higher.</>,
       <><strong>Damage to the customer&apos;s property.</strong> Many cleaning policies exclude damage to property in your care, custody or control. Ask whether the cheapest quote covers it before you compare prices. <Link href="/guides/cleaning-insurance-customer-property-damage" className="text-blue-700 underline">What to ask about customer property damage</Link>.</>,
       <><strong>Revenue and payroll.</strong> General liability is rated on your revenue, and workers&apos; comp on payroll, so a growing crew raises both.</>,
     ]}
