@@ -9,7 +9,7 @@ import type { Fact, PageContent } from "./data";
 //     remediation policy is bound and no QC-verified quote was rated under a mold remediation description, so the mold
 //     page publishes NO price. Contractors pollution coverage is quoted as its own line, separate from GL.
 //   - Legal facts: each Fact cites the regulator or statute it was checked against on 2026-12-08.
-// Wholesaler and client names are never published.
+// Wholesaler and client names are never published. Released in #156 (2026-12-08).
 
 export const RESTORATION_MOLD_UPDATED = "2026-12-08";
 export const RESTORATION_MOLD_SLUGS = ["restoration", "mold-remediation"];
