@@ -1,4 +1,5 @@
 import { INSURANCE_SERVICES, getInsuranceService, serviceContent, serviceStateLinks, SERVICE_STATE_NAMES } from "@/lib/seo/service-industries";
+import { restorationMoldLinks } from "@/lib/seo/restoration-mold-content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SeoPage from "@/components/SeoPage";
@@ -224,8 +225,8 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           label: s.name,
           href: `/insurance/${trade.slug}/${s.slug}`,
         }))}
-        relatedLinksHeading={trade.slug === "tree-service" ? "Tree service insurance by type of work" : trade.slug === "roofer" ? "Roofing insurance cost and coverage" : undefined}
-        relatedLinks={trade.slug === "tree-service" ? TREE_FAMILY_LINKS.map((l) => ({ label: l.label, href: `/insurance/${l.slug}` })) : trade.slug === "roofer" ? ROOFER_RELATED_LINKS : undefined}
+        relatedLinksHeading={trade.slug === "tree-service" ? "Tree service insurance by type of work" : trade.slug === "roofer" ? "Roofing insurance cost and coverage" : restorationMoldLinks(trade.slug, cs.slug, cs.name)?.heading}
+        relatedLinks={trade.slug === "tree-service" ? TREE_FAMILY_LINKS.map((l) => ({ label: l.label, href: `/insurance/${l.slug}` })) : trade.slug === "roofer" ? ROOFER_RELATED_LINKS : restorationMoldLinks(trade.slug, cs.slug, cs.name)?.links}
         breadcrumbs={hubBreadcrumbs(`${trade.name} insurance`, `/insurance/${trade.slug}`)}
         upLink={isHubSlug(trade.slug) ? { href: HUB_ANCHORS[trade.slug].href, anchor: HUB_ANCHORS[trade.slug].nationwide, lead: "Comparing prices? See", tail: `, with real quotes by state and revenue from ${trade.slug === "roofer" ? "roofers" : "tree services"} across the country.` } : undefined}
       />

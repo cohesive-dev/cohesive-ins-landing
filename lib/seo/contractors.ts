@@ -23,6 +23,7 @@ import { swimmingPoolContent } from "./swimming-pool-content";
 // only the labelled real price in trade-prices.ts, or no number (finalizeTradePricing).
 
 import type { PageContent } from "./data";
+import { moldNationalPage, restorationNationalPage } from "./restoration-mold-content";
 import { TRADE_PRICE_CLOSED_STATES, TREE_BOUND_GL_COMPARABLE, tradePrice, withTradePrice, withoutPrice } from "./trade-prices";
 
 export type Trade = {
@@ -1041,6 +1042,8 @@ export function buildContractorNational(t: Trade): PageContent {
       ],
     };
   }
+  if (t.slug === "restoration") return restorationNationalPage(content);
+  if (t.slug === "mold-remediation") return moldNationalPage(content);
   if (t.slug === "arborist") return arboristPage(content);
   const variant = TREE_VARIANTS[t.slug];
   if (variant) return treeVariantPage(content, variant);
