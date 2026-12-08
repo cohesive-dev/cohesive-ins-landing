@@ -31,6 +31,8 @@ import {
 } from "@/lib/seo/restaurant-types";
 import { withArticle } from "@/lib/seo/restaurant-cities";
 import { englishLanguages } from "@/lib/es/pages";
+import { isHubSlug, withHub } from "@/lib/seo/trade-hubs";
+import TradeHubSections from "@/components/TradeHubSections";
 
 // Hub-and-spoke (2026-10-02): concept pages link up to the restaurant hub, and the hub links down to
 // every concept. Neither link existed before.
@@ -50,6 +52,12 @@ function restaurantTypeNationalLinks() {
 // Restaurant/bar/trades also act as hubs linking their state pages.
 
 export const dynamicParams = false;
+
+// Roofer and tree service national pages are the hubs for the head cost searches (trade-hubs.ts, 2026-12-08).
+function hubContent(slug: string) {
+  const content = getContractorNationalContent(slug);
+  return content ? withHub(content, slug) : content;
+}
 
 type Params = { vertical: string };
 
@@ -71,7 +79,7 @@ export async function generateMetadata({
   const restaurantType = getRestaurantType(vertical);
   const content = restaurantType
     ? buildRestaurantTypeNational(restaurantType)
-    : serviceContent(vertical) ?? getNationalContent(vertical) ?? getContractorNationalContent(vertical);
+    : serviceContent(vertical) ?? getNationalContent(vertical) ?? hubContent(vertical);
   if (!content) return {};
   return {
     title: content.title,
@@ -121,8 +129,9 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   // --- contractor trade national page ---
   const trade = getTrade(slug);
   if (trade) {
-    const content = getContractorNationalContent(slug);
+    const content = hubContent(slug);
     if (!content) notFound();
+    const hub = isHubSlug(trade.slug) ? trade.slug : undefined;
     const states = (trade.nationalOnly ? [] : CONTRACTOR_STATE_SLUGS).filter((s) =>
       contractorStateBuildable(slug, s),
     )
@@ -143,6 +152,9 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         relatedLinksHeading={TREE_FAMILY_SLUGS.includes(trade.slug) ? "Tree service insurance by type of work" : undefined}
         relatedLinks={TREE_FAMILY_SLUGS.includes(trade.slug) ? TREE_FAMILY_LINKS.filter((l) => l.slug !== trade.slug).map((l) => ({ label: l.label, href: `/insurance/${l.slug}` })) : undefined}
         stateLinksHeading={`${trade.name} insurance by state`}
+        breadcrumbs={hub ? [{ label: "Insurance guides", href: "/insurance" }, { label: hub === "roofer" ? "Roofing insurance cost" : "Tree service insurance cost", href: `/insurance/${hub}` }] : undefined}
+        hubTop={hub ? <TradeHubSections slug={hub} part="summary" /> : undefined}
+        hubAfterQuote={hub ? <TradeHubSections slug={hub} part="tables" /> : undefined}
         stateLinks={states.map((s) => ({
           label: s.name,
           href: `/insurance/${trade.slug}/${s.slug}`,

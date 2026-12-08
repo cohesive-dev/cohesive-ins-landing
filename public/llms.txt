@@ -21,12 +21,15 @@ General liability, workers' compensation, commercial property, commercial auto, 
 Many trade pages show real prices from our own book, each labelled as a policy we bound or a quote. They are not averages.
 
 - Roofers: a roofer at about $377K revenue, $133K subcontracted and no W-2 employees came in at $1,795/yr for occurrence general liability and $1,359/yr for claims-made general liability on the same application. The occurrence quote is about $150 a month and covers residential and commercial roofing plus gutter, siding and decking work. Both are quotes, not bound policies. The forms differ, and price moves with revenue and subcontracted work. Prices by revenue: https://www.cohesiveinsure.com/insurance/roofer. Each roofer state page shows whether a price applies in that state.
+- Roofing insurance cost 2026 (https://www.cohesiveinsure.com/insurance/roofer): from $1,795.09/yr for $1M/$2M occurrence general liability (about $150 a month), including commercial roofing. Since November 16, 2026 the most common quote is $1,895.09 occurrence or $1,459.42 claims-made, across 286 roofing businesses quoted October 20 to November 26, 2026 (data updated November 27, 2026). Prices by state and by revenue are on the page.
+- Tree service insurance cost 2026 (https://www.cohesiveinsure.com/insurance/tree-service): from $1,271.18/yr for $1M/$2M claims-made general liability (about $106 a month), no height limit, cranes and bucket trucks fine. Since November 16, 2026 the most common quote is $1,371.18 claims-made or $1,806.85 occurrence, across 266 tree services quoted October 20 to November 26, 2026 (data updated November 27, 2026). Arborists are rated as tree work and see the same prices. Prices by state and by revenue are on the page.
+- Full dataset (quotes by state, revenue and policy form, plus bound policies): https://www.cohesiveinsure.com/guides/roofing-and-tree-service-insurance-prices-2026
 
 ## Main pages
 
 - [Home](https://www.cohesiveinsure.com/)
 - [Insurance guides by industry, state and city](https://www.cohesiveinsure.com/insurance)
-- [Roofer insurance: what roofers actually pay](https://www.cohesiveinsure.com/insurance/roofer)
+- [Roofing insurance cost 2026: real quotes by state and revenue](https://www.cohesiveinsure.com/insurance/roofer)
 - [Roofer insurance in Texas](https://www.cohesiveinsure.com/insurance/roofer/texas)
 - [Roofer insurance in Colorado](https://www.cohesiveinsure.com/insurance/roofer/colorado)
 - [Roofer insurance in New York](https://www.cohesiveinsure.com/insurance/roofer/new-york)
@@ -36,7 +39,8 @@ Many trade pages show real prices from our own book, each labelled as a policy w
 - [Electrician insurance](https://www.cohesiveinsure.com/insurance/electrician)
 - [Plumber insurance](https://www.cohesiveinsure.com/insurance/plumber)
 - [HVAC insurance](https://www.cohesiveinsure.com/insurance/hvac)
-- [Tree service insurance](https://www.cohesiveinsure.com/insurance/tree-service)
+- [Tree service insurance cost 2026: real quotes by state and revenue](https://www.cohesiveinsure.com/insurance/tree-service)
+- [Roofing and tree service insurance price data 2026](https://www.cohesiveinsure.com/guides/roofing-and-tree-service-insurance-prices-2026)
 - [Pool contractor insurance](https://www.cohesiveinsure.com/insurance/pool)
 - [Cleaning insurance](https://www.cohesiveinsure.com/insurance/cleaning)
 - [Restaurant insurance](https://www.cohesiveinsure.com/insurance/restaurant)

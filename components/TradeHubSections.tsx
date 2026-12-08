@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { HUB_DATA_UPDATED, tradeHub, usd, type HubSlug } from "@/lib/seo/trade-hubs";
+
+const SITE = "https://www.cohesiveinsure.com";
+
+// National roofing / tree service hub block (2026-12-08): the quotable price summary, price by state (linking every
+// priced state page) and price by revenue, rendered directly under the hero on /insurance/roofer and
+// /insurance/tree-service. Server component.
+export default function TradeHubSections({ slug, part }: { slug: HubSlug; part: "summary" | "tables" }) {
+  const hub = tradeHub(slug);
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Insurance guides", item: `${SITE}/insurance` },
+      { "@type": "ListItem", position: 2, name: slug === "roofer" ? "Roofing insurance cost" : "Tree service insurance cost", item: `${SITE}/insurance/${slug}` },
+    ],
+  };
+  const th = "px-3 py-2 text-left font-semibold text-[#131517]";
+  const td = "px-3 py-2 text-[#3B3D40]";
+  if (part === "tables") return (
+    <>
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8" aria-labelledby="hub-by-state">
+        <h2 id="hub-by-state" className="text-2xl font-extrabold text-[#131517] mb-3">
+          {slug === "roofer" ? "Roofing insurance cost by state" : "Tree service insurance cost by state"}
+        </h2>
+        <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <table className="w-full text-sm">
+            <caption className="sr-only">{hub.stateNote}</caption>
+            <thead className="bg-[#F7F9FF]">
+              <tr>
+                <th className={th} scope="col">State</th>
+                <th className={th} scope="col">{hub.noun[0].toUpperCase() + hub.noun.slice(1)} quoted</th>
+                <th className={th} scope="col">Claims-made from</th>
+                <th className={th} scope="col">Occurrence from</th>
+              </tr>
+            </thead>
+            <tbody>
+              {hub.states.map((s) => (
+                <tr key={s.href} className="border-t border-slate-100">
+                  <td className={td}>
+                    <Link href={s.href} className="font-semibold text-[#2040E7] underline">{s.name}</Link>
+                  </td>
+                  <td className={td}>{s.businesses}</td>
+                  <td className={td}>{usd(s.cmLow)}/yr</td>
+                  <td className={td}>{usd(s.occLow)}/yr</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 text-xs text-[#6B6D71]">{hub.stateNote}</p>
+      </section>
+
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8" aria-labelledby="hub-by-revenue">
+        <h2 id="hub-by-revenue" className="text-2xl font-extrabold text-[#131517] mb-3">
+          {slug === "roofer" ? "Roofing insurance cost by revenue" : "Tree service insurance cost by revenue"}
+        </h2>
+        <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <table className="w-full text-sm">
+            <caption className="sr-only">{hub.bandNote}</caption>
+            <thead className="bg-[#F7F9FF]">
+              <tr>
+                <th className={th} scope="col">Annual revenue</th>
+                <th className={th} scope="col">Claims-made median (n)</th>
+                <th className={th} scope="col">Claims-made lowest</th>
+                <th className={th} scope="col">Occurrence median (n)</th>
+                <th className={th} scope="col">Occurrence lowest</th>
+              </tr>
+            </thead>
+            <tbody>
+              {hub.bands.map((b) => (
+                <tr key={b.band} className="border-t border-slate-100">
+                  <td className={td}>{b.band}</td>
+                  <td className={td}>{b.cmN ? `${usd(b.cmMedian)} (${b.cmN})` : "-"}</td>
+                  <td className={td}>{b.cmN ? usd(b.cmLow) : "-"}</td>
+                  <td className={td}>{b.occN ? `${usd(b.occMedian)} (${b.occN})` : "-"}</td>
+                  <td className={td}>{b.occN ? usd(b.occLow) : "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 text-xs text-[#6B6D71]">{hub.bandNote}</p>
+      </section>
+    </>
+  );
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 lg:pt-10" aria-labelledby="hub-summary">
+        <div className="rounded-xl border border-[#DDE3FF] bg-white p-5 lg:p-6">
+          <h2 id="hub-summary" className="text-lg font-extrabold text-[#131517] mb-2">
+            {slug === "roofer" ? "Roofing insurance cost in 2026, in short" : "Tree service insurance cost in 2026, in short"}
+          </h2>
+          <p className="text-base leading-relaxed text-[#3B3D40] max-w-3xl" data-hub-summary="">{hub.summary}</p>
+          {hub.binds.length > 0 && (
+            <ul className="mt-3 text-sm text-[#3B3D40] list-disc pl-5">
+              {hub.binds.map((b) => (
+                <li key={b.form}>
+                  Bound {b.form} general liability: median {usd(b.median)} a year, lowest {usd(b.low)} ({b.count} policies, $1M/$2M).
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-3 text-xs text-[#6B6D71]">
+            Source: Cohesive Insurance quotes and bound policies, data updated {HUB_DATA_UPDATED}. Cheapest quote per business and policy form, $1M per occurrence / $2M aggregate. Full dataset:{" "}
+            <Link href="/guides/roofing-and-tree-service-insurance-prices-2026" className="text-[#2040E7] underline">roofing and tree service insurance prices by state, revenue and bound policy</Link>.
+          </p>
+        </div>
+      </section>
+
+    </>
+  );
+}

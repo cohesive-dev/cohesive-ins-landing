@@ -178,6 +178,9 @@ export default function Page() {
         <h2 className="text-2xl font-extrabold text-[#131517] mb-4">
           Roofer insurance by state
         </h2>
+        <p className="mb-4 max-w-3xl text-sm leading-6 text-[#6B6D71]">
+          See <Link href="/insurance/roofer" className="font-semibold text-[#2040E7] hover:underline">roofing insurance cost</Link> for real 2026 quotes by state and revenue, then pick your state.
+        </p>
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm mb-12">
           {CONTRACTOR_STATE_SLUGS.filter((s) => contractorStateBuildable("roofer", s)).map((s) => (
             <Link key={s} href={`/insurance/roofer/${s}`} className="text-[#2040E7] hover:underline">
@@ -190,7 +193,7 @@ export default function Page() {
           Tree service insurance by state
         </h2>
         <p className="mb-4 max-w-3xl text-sm leading-6 text-[#6B6D71]">
-          Compare tree-service GL price examples, the work you perform and questions to prepare for a quote.
+          See <Link href="/insurance/tree-service" className="font-semibold text-[#2040E7] hover:underline">tree service insurance cost</Link> for real 2026 quotes by state and revenue, including arborists, then compare the work you perform and questions to prepare for a quote.
         </p>
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm mb-12">
           {["indiana", "arizona", "illinois", "georgia", "north-carolina", "texas"].map((state) => (
