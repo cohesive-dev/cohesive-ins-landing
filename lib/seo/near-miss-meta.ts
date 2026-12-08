@@ -11,7 +11,7 @@ export type NearMissMeta = { title: string; description: string; previous: { tit
 
 const restaurantState = (state: string, abbr: string): NearMissMeta => ({
   title: `${state} Restaurant Insurance: Bound $1,153/yr, Quote Today`,
-  description: `A full-service restaurant we insure pays $1,153/yr for liability and property. Most ${abbr} restaurants under 35% alcohol sales can get a quote the same day.`,
+  description: `In ${abbr}, a full-service restaurant we insure pays $1,153 a year for liability and property. Most restaurants under 35% alcohol get a same-day quote.`,
   previous: {
     title: `${state} Restaurant Insurance: $1,153/yr Real Policy`,
     description: `${state} restaurant insurance: a full-service restaurant we insure pays $1,153 a year for liability and property. What ${state} requires.`,
@@ -26,7 +26,7 @@ export const NEAR_MISS_META: Record<string, NearMissMeta> = {
   "/insurance/restaurant/illinois": restaurantState("Illinois", "IL"),
   "/insurance/restaurant/north-carolina/charlotte": {
     title: "Charlotte, NC Restaurant Insurance: Bound $1,153/yr Policy",
-    description: "A full-service restaurant we insure pays $1,153/yr for liability and property. Buying a Charlotte restaurant? Mecklenburg permits do not transfer to you.",
+    description: "In Charlotte, a full-service restaurant we insure pays $1,153 a year for liability and property. Buying one? Mecklenburg permits do not transfer.",
     previous: {
       title: "Restaurant Insurance in Charlotte, NC: $1,153/yr Real Policy",
       description: "Charlotte, NC restaurant insurance: a full-service restaurant we insure pays $1,153 a year for liability and property.",

@@ -6,6 +6,8 @@ const root=path.resolve(__dirname,'..'),originalLoad=Module._load;
 for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,resolveJsonModule:true},fileName:f}).outputText,f);
 Module._load=function(req,parent,isMain){if(req.startsWith('@/'))req=path.join(root,req.slice(2));return originalLoad.call(this,req,parent,isMain);};
 const R=p=>require(path.join(root,p));
+// Near-miss rewrites (lib/seo/near-miss-meta.ts) set title as {absolute}; read the rendered text either way.
+const T=t=>t&&typeof t==='object'?(t.absolute??t.default):t;
 const prices=R('lib/seo/restaurant-prices.ts'),{HEADLINE_PRICES:H}=prices;
 const {RESTAURANT_CITY_TYPES}=R('lib/seo/restaurant-types.ts'),{VERTICALS}=R('lib/seo/data.ts');
 const vRoute=R('app/insurance/[vertical]/page.tsx'),gRoute=R('app/insurance/[vertical]/[geo]/page.tsx'),mRoute=R('app/insurance/[vertical]/[geo]/[metro]/page.tsx');
@@ -36,7 +38,7 @@ assert.equal(prices.headlinePrice('donut-shop'),H.quickService,'a donut shop fri
  for(const [route,params] of pages){
   const url=`/insurance/${Object.values(params).join('/')}`;if(seen.has(url))continue;seen.add(url);
   const md=await route.generateMetadata({params:Promise.resolve(params)});
-  const {title,description}=md;assert.ok(title&&description,url);
+  const title=T(md.title),{description}=md;assert.ok(title&&description,url);
   assert.ok(title.length<=60,`${url} title ${title.length}: ${title}`);
   assert.ok(description.length<=155,`${url} description ${description.length}: ${description}`);
   const snippet=`${title} ${description}`;
@@ -132,15 +134,18 @@ assert.equal((pageSrc.match(/<StartupQuoteForm /g)||[]).length,1);
   const open=STARTUP_GUIDES.filter(g=>/^how-to-open-a-restaurant-in-/.test(g.slug));assert.ok(open.length>=50,`${open.length} state opening guides`);
   for(const g of [...open,STARTUP_GUIDES.find(x=>x.slug==='restaurant-lease-insurance-requirements')]){
    const md=await gR.generateMetadata({params:Promise.resolve({slug:g.slug})});
-   assert.ok(md.title.length<=60,`${g.slug} title ${md.title.length}: ${md.title}`);assert.ok(md.description.length<=155,`${g.slug} description ${md.description.length}`);
-   assert.equal(md.alternates.canonical,`/guides/${g.slug}`);assert.ok(g.title.length>0&&g.title!==md.title,'H1 keeps the long title');}
+   assert.ok(T(md.title).length<=60,`${g.slug} title ${T(md.title).length}: ${T(md.title)}`);assert.ok(md.description.length<=155,`${g.slug} description ${md.description.length}`);
+   assert.equal(md.alternates.canonical,`/guides/${g.slug}`);assert.ok(g.title.length>0&&g.title!==T(md.title),'H1 keeps the long title');}
   const church=R('lib/seo/church-content.ts'),chR=R('app/insurance/church/[geo]/page.tsx');
   assert.match(church.CHURCH_CONTENT.title,/\$445\/yr/);
   for(const st of church.CHURCH_STATES){const md=await chR.generateMetadata({params:Promise.resolve({geo:st.slug})});
-   assert.ok(md.title.startsWith(st.name)&&md.title.includes('$445/yr')&&md.title.length<=60,md.title);assert.ok(md.description.length<=155,md.description);
+   assert.ok(T(md.title).startsWith(st.name)&&T(md.title).includes('$445/yr')&&T(md.title).length<=60,T(md.title));assert.ok(md.description.length<=155,md.description);
    const c=church.buildChurchStateContent(st);assert.match(c.faqs[0].q,/How much does church insurance cost/);assert.match(c.faqs[0].a,/\$445 a year/);assert.equal(c.costRows[0].coverage,'General liability (bound)');}
-  for(const [v,g,name] of [['excavation','new-hampshire','New Hampshire'],['snow-removal','new-york','New York'],['snow-removal','pennsylvania','Pennsylvania']]){const md=await gRoute.generateMetadata({params:Promise.resolve({vertical:v,geo:g})});
-   assert.ok(md.title.includes(name),`${v}/${g}: ${md.title}`);assert.doesNotMatch(md.title,/\$/,`${v}/${g} is price-free: ${md.title}`);assert.ok(md.title.length<=60,md.title);}
-  const mR=mRoute;const hou=await mR.generateMetadata({params:Promise.resolve({vertical:'electrician',geo:'texas',metro:'houston'})});assert.match(hou.title,/^Electrician Insurance in Houston/,hou.title);}
+  for(const [v,g,name] of [['excavation','new-hampshire','New Hampshire']]){const md=await gRoute.generateMetadata({params:Promise.resolve({vertical:v,geo:g})});
+   assert.ok(T(md.title).includes(name),`${v}/${g}: ${T(md.title)}`);assert.doesNotMatch(T(md.title),/\$/,`${v}/${g} is price-free: ${T(md.title)}`);assert.ok(T(md.title).length<=60,T(md.title));}
+  // Snow removal carries its real $783 claims-made quote since #152 (trade-prices.ts); the priced title uses the state abbreviation to stay <=60.
+  for(const [g,abbr] of [['new-york','NY'],['pennsylvania','PA']]){const t=T((await gRoute.generateMetadata({params:Promise.resolve({vertical:'snow-removal',geo:g})})).title);
+   assert.ok(t.includes(abbr)&&t.includes('Quotes from $783/yr')&&t.length<=60,`snow-removal/${g}: ${t}`);}
+  const mR=mRoute;const hou=await mR.generateMetadata({params:Promise.resolve({vertical:'electrician',geo:'texas',metro:'houston'})});assert.match(T(hou.title),/^Electrician Insurance in Houston/,T(hou.title));}
  console.log(`PASS: ${seen.size} restaurant-family pages (${priced} titles priced): titles <=60 and descriptions <=155, each with its own type's approved price (bar: none), no "from $X", no New York caterer, no NY on non-NY pages; cost guide carries the four approved lines and is in the sitemap.`);
 })().catch(e=>{console.error(e);process.exitCode=1;});
