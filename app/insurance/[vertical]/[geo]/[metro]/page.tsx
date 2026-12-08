@@ -6,6 +6,7 @@ import { getTrade } from "@/lib/seo/contractors";
 import { contractorStateBuildable } from "@/lib/seo/contractor-states";
 import { RESTAURANT_CITY_TYPES, RESTAURANT_CITIES, buildRestaurantTypeCity, getRestaurantCityType, restaurantTypeCityLinks } from "@/lib/seo/restaurant-types";
 import { getRestaurantCity, withArticle } from "@/lib/seo/restaurant-cities";
+import { withNearMissMeta } from "@/lib/seo/near-miss-meta";
 
 export const dynamicParams = false;
 type Params = { vertical: string; geo: string; metro: string };
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const rType = getRestaurantCityType(vertical), rCity = getRestaurantCity(geo, metro);
   if (rType && rCity) {
     const c = buildRestaurantTypeCity(rType, rCity);
-    return c ? { title: c.title, description: c.metaDescription, alternates: { canonical: `/insurance/${vertical}/${geo}/${metro}` } } : {};
+    return c ? withNearMissMeta(`/insurance/${vertical}/${geo}/${metro}`, { title: c.title, description: c.metaDescription, alternates: { canonical: `/insurance/${vertical}/${geo}/${metro}` } }) : {};
   }
   const p = getMetroPage(vertical, geo, metro);
   if (!p || !contractorStateBuildable(vertical, geo)) return {};

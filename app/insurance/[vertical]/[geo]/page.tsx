@@ -34,6 +34,7 @@ import {
 } from "@/lib/seo/restaurant-types";
 import { withAbbrArticle, withArticle } from "@/lib/seo/restaurant-cities";
 import { STARTUP_STATES } from "@/lib/guides/states";
+import { withNearMissMeta } from "@/lib/seo/near-miss-meta";
 
 // The state's restaurant opening guide, when one exists (those guides already rank ~10-18 for
 // "<state> restaurants for lease"), plus the lease-requirements guide.
@@ -87,6 +88,10 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { vertical, geo } = await params;
+  return withNearMissMeta(`/insurance/${vertical}/${geo}`, await baseMetadata(vertical, geo));
+}
+
+async function baseMetadata(vertical: string, geo: string): Promise<Metadata> {
   if (vertical === "restaurant" && isExtraRestaurantState(geo)) {
     const content = buildGenericRestaurantState(getRestaurantTypeState(geo)!);
     return { title: content.title, description: content.metaDescription, alternates: { canonical: `/insurance/${vertical}/${geo}` } };
