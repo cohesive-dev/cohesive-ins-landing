@@ -1379,7 +1379,7 @@ function Footer() {
         {/* Roofer state pages Google has not indexed yet (2026-10-24), one hop from the homepage. */}
         <nav aria-label="Roofer insurance by state" className="md:ml-[33.333%] mb-10 text-sm">
           <h4 className="text-white font-semibold text-sm mb-3">
-            <a href="/insurance/roofer" className="hover:text-white transition-colors">Roofer insurance</a> by state
+            <a href="/insurance/roofer" className="hover:text-white transition-colors">Roofing insurance cost</a> by state
           </h4>
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
             {ROOFER_DISCOVERY_LINKS.map((l) => (
@@ -1390,8 +1390,8 @@ function Footer() {
         </nav>
 
         <p className="md:ml-[33.333%] mb-10 text-sm">
-          <Link href="/insurance/tree-service" className="font-semibold text-white hover:underline">Tree service insurance</Link>
-          {" "}shows a real $1,271.18 claims-made quote and separate bound policy examples. Review tree-removal and height questions for{" "}
+          <Link href="/insurance/tree-service" className="font-semibold text-white hover:underline">Tree service insurance cost</Link>
+          {" "}shows real 2026 quotes by state and revenue, from $1,271.18 a year claims-made with no height limit. Review tree-removal and height questions for{" "}
           <Link href="/insurance/tree-service/georgia" className="font-semibold text-white hover:underline">Georgia</Link>
           {" "}and{" "}
           <Link href="/insurance/tree-service/north-carolina" className="font-semibold text-white hover:underline">North Carolina</Link>.

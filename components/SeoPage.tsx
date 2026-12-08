@@ -5,6 +5,7 @@ import { relatedServiceLinks } from "@/lib/seo/service-industries";
 import { TRADE_COVERAGE_RESOURCES } from "@/lib/guides/trade-coverage-resources";
 import { WC_NO_RESTAURANT_TEASER, WC_TRADE_TEASERS, wcTeaserAllowed } from "@/lib/guides/workers-comp-resources";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import RestaurantQuickQuote, { type RestaurantPageType } from "@/components/RestaurantQuickQuote";
 import ContractorQuoteForm from "@/components/ContractorQuoteForm";
 import CommercialPropertyForm from "@/components/CommercialPropertyForm";
@@ -41,6 +42,9 @@ export default function SeoPage({
   relatedLinksHeading,
   quoteHref,
   restaurantPageType,
+  hubTop,
+  hubAfterQuote,
+  upLink,
 }: {
   content: PageContent;
   eyebrow: string;
@@ -66,6 +70,11 @@ export default function SeoPage({
   quoteHref?: string;
   // Restaurant/bar pages: the page's own type, which pre-fills (editable) the short form's type select.
   restaurantPageType?: RestaurantPageType;
+  // National roofing/tree hubs (trade-hubs.ts, 2026-12-08): price summary under the hero, tables after the form.
+  hubTop?: ReactNode;
+  hubAfterQuote?: ReactNode;
+  // State pages: one prominent head-term link up to the national hub.
+  upLink?: { href: string; anchor: string; lead: string; tail: string };
 }) {
   const stateLicense = licenseLineForArea(areaServed);
   // Workers' comp teaser (2026-10-15): the trade's real WC policy + a link to its WC guide. Restaurant pages use the
@@ -236,7 +245,19 @@ export default function SeoPage({
         </div>
       </section>
 
+      {upLink && (
+        <p className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 text-base text-[#3B3D40]" data-hub-uplink="">
+          {upLink.lead}{" "}
+          <Link href={upLink.href} className="font-semibold text-[#2040E7] underline">{upLink.anchor}</Link>
+          {upLink.tail}
+        </p>
+      )}
+
+      {hubTop}
+
       {priorityQuote && quoteSection}
+
+      {hubAfterQuote}
 
       {/* Cost */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 lg:py-14">
@@ -506,7 +527,7 @@ export default function SeoPage({
 
       {formMode === "contractor" && <section className="border-t border-slate-100"><div className="mx-auto max-w-6xl px-4 py-8 sm:px-6"><h2 className="font-bold">Prepare and compare your insurance request</h2><Link href="/guides/contractor-certificate-of-insurance-before-starting-work" className="mt-3 block font-semibold text-[#2040E7] underline">Customer needs a COI before you start? →</Link><Link href="/guides/new-contractor-insurance-no-employees" className="mt-3 block font-semibold text-[#2040E7] underline">Starting a business or hiring only subcontractors? →</Link><Link href="/guides/contractor-insurance-real-quote-examples" className="mt-3 block font-semibold text-[#2040E7] underline">Compare four real contractor quote examples →</Link><Link href="/guides/contractor-workers-comp-insurance" className="mt-3 block font-semibold text-[#2040E7] underline">Need workers&apos; comp? What it covers and what we need to quote →</Link><Link href="/guides/contractor-insurance-quote-comparison" className="mt-3 inline-block font-semibold text-[#2040E7] underline">Use the contractor quote-comparison checklist →</Link>{TRADE_COVERAGE_RESOURCES.filter((guide) => [guide.insurancePath, ...(guide.relatedInsurancePaths ?? [])].some((path) => tradeSlug === path.split("/").pop())).map((guide) => <Link key={guide.slug} href={`/guides/${guide.slug}`} className="mt-3 block font-semibold text-[#2040E7] underline">{guide.title} →</Link>)}{tradeSlug === "cleaning" && <Link href="/guides/cleaning-insurance-customer-property-damage" className="mt-3 block font-semibold text-[#2040E7] underline">Does your policy cover damage to the property you clean? →</Link>}{tradeSlug === "pool" && <Link href="/guides/pool-construction-vs-maintenance-insurance" className="mt-3 block font-semibold text-[#2040E7] underline">Compare pool construction and maintenance operations →</Link>}{TREE_FAMILY_SLUGS.includes(tradeSlug ?? "") && <Link href="/guides/tree-service-insurance-quote-checklist" className="mt-3 block font-semibold text-[#2040E7] underline">Prepare tree heights, equipment and subcontractor details →</Link>}{tradeSlug === "general-contractor" && <Link href="/guides/general-contractor-subcontractor-insurance-checklist" className="mt-3 block font-semibold text-[#2040E7] underline">Prepare an all-subcontractor GC insurance request →</Link>}</div></section>}
 
-      {formMode === "contractor" && !stateSlug && (tradeSlug === "roofer" || tradeSlug === "general-contractor" || TREE_FAMILY_SLUGS.includes(tradeSlug ?? "")) && <section className="border-t border-slate-100"><div className="mx-auto max-w-6xl px-4 py-8 sm:px-6"><h2 className="font-bold">What {tradeSlug === "roofer" ? "roofers" : tradeSlug === "general-contractor" ? "general contractors" : "tree services"} paid in 2026: real quote data</h2><Link href={`/guides/${tradeSlug === "roofer" ? "roofing" : tradeSlug === "general-contractor" ? "general-contractor" : "tree-service"}-insurance-cost-2026-data`} className="mt-3 block font-semibold text-[#2040E7] underline">See prices by revenue and policy type →</Link>{tradeSlug !== "general-contractor" && <Link href="/guides/roofing-and-tree-service-insurance-prices-2026" className="mt-3 block font-semibold text-[#2040E7] underline">Roofing and tree service prices by state, revenue and bound policy →</Link>}<Link href="/guides/contractor-insurance-cost-by-trade-2026" className="mt-3 block font-semibold text-[#2040E7] underline">Compare insurance cost across 8 trades →</Link></div></section>}
+      {formMode === "contractor" && !stateSlug && (tradeSlug === "roofer" || tradeSlug === "general-contractor" || TREE_FAMILY_SLUGS.includes(tradeSlug ?? "")) && <section className="border-t border-slate-100"><div className="mx-auto max-w-6xl px-4 py-8 sm:px-6"><h2 className="font-bold">What {tradeSlug === "roofer" ? "roofers" : tradeSlug === "general-contractor" ? "general contractors" : "tree services"} paid in 2026: real quote data</h2>{tradeSlug === "general-contractor" ? <Link href="/guides/general-contractor-insurance-cost-2026-data" className="mt-3 block font-semibold text-[#2040E7] underline">See prices by revenue and policy type →</Link> : tradeSlug !== "roofer" && tradeSlug !== "tree-service" && <Link href="/insurance/tree-service" className="mt-3 block font-semibold text-[#2040E7] underline">Tree service insurance cost by state and revenue →</Link>}{tradeSlug !== "general-contractor" && <Link href="/guides/roofing-and-tree-service-insurance-prices-2026" className="mt-3 block font-semibold text-[#2040E7] underline">Roofing and tree service prices by state, revenue and bound policy →</Link>}<Link href="/guides/contractor-insurance-cost-by-trade-2026" className="mt-3 block font-semibold text-[#2040E7] underline">Compare insurance cost across 8 trades →</Link></div></section>}
 
       {formMode === "contractor" && tradeSlug === "roofer" && !stateSlug && <section className="border-t border-slate-100"><div className="mx-auto max-w-6xl px-4 py-8 sm:px-6"><h2 className="font-bold">Compare two roofing GL quotes on the same business</h2><p className="mt-3 max-w-2xl text-sm text-slate-600">See how the $1,795.09 occurrence and $1,359.42 claims-made indications compare on one roofer&apos;s application.</p><Link href="/guides/compare-roofing-general-liability-quotes" className="mt-3 block font-semibold text-[#2040E7] underline">Read the roofing quote comparison →</Link></div></section>}
 

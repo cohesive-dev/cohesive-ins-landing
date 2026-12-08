@@ -35,6 +35,7 @@ import {
 import { withAbbrArticle, withArticle } from "@/lib/seo/restaurant-cities";
 import { STARTUP_STATES } from "@/lib/guides/states";
 import { withNearMissMeta } from "@/lib/seo/near-miss-meta";
+import { HUB_ANCHORS, isHubSlug } from "@/lib/seo/trade-hubs";
 
 // The state's restaurant opening guide, when one exists (those guides already rank ~10-18 for
 // "<state> restaurants for lease"), plus the lease-requirements guide.
@@ -57,7 +58,7 @@ function hubBreadcrumbs(label: string, href: string) {
 
 // Roof/tree release 2026-11-19: state pages point to the national cost answer and the coverage guides.
 const ROOFER_RELATED_LINKS = [
-  { label: "Roofing insurance cost", href: "/insurance/roofer" },
+  { label: "Roofing insurance cost nationwide", href: "/insurance/roofer" },
   { label: "Compare roofing insurance quotes", href: "/guides/compare-roofing-general-liability-quotes" },
   { label: "Open roofs, additional insured and subcontractors", href: "/guides/roofing-insurance-open-roof-hot-work-subcontractors" },
 ];
@@ -226,6 +227,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         relatedLinksHeading={trade.slug === "tree-service" ? "Tree service insurance by type of work" : trade.slug === "roofer" ? "Roofing insurance cost and coverage" : undefined}
         relatedLinks={trade.slug === "tree-service" ? TREE_FAMILY_LINKS.map((l) => ({ label: l.label, href: `/insurance/${l.slug}` })) : trade.slug === "roofer" ? ROOFER_RELATED_LINKS : undefined}
         breadcrumbs={hubBreadcrumbs(`${trade.name} insurance`, `/insurance/${trade.slug}`)}
+        upLink={isHubSlug(trade.slug) ? { href: HUB_ANCHORS[trade.slug].href, anchor: HUB_ANCHORS[trade.slug].nationwide, lead: "Comparing prices? See", tail: `, with real quotes by state and revenue from ${trade.slug === "roofer" ? "roofers" : "tree services"} across the country.` } : undefined}
       />
     );
   }

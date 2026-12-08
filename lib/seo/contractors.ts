@@ -998,7 +998,7 @@ export function buildContractorNational(t: Trade): PageContent {
         ...content.faqs,
         {
           q: "How much does tree trimming insurance cost?",
-          a: `A tree service at about $300K revenue with one W-2 employee received a $1,271.18 per year claims-made general liability quote. That quote has no height limit, and cranes and bucket trucks are fine. That is a verified quote, not a bound policy, an average or a trimming-only rate. Two other tree services bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE} per year. Your quote depends on the share of trimming versus removal, working heights, crew, equipment, location and claims.`,
+          a: `A tree service at about $300K revenue with one W-2 employee received a $1,271.18 per year claims-made general liability quote. That quote has no height limit, and cranes and bucket trucks are fine. Tree services have also bound claims-made general liability with us at that price; it is not an average or a trimming-only rate. Two other tree services bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE} per year. Your quote depends on the share of trimming versus removal, working heights, crew, equipment, location and claims.`,
         },
         {
           q: "Does tree-service insurance cover tree removal?",
@@ -1032,7 +1032,7 @@ export function buildContractorNational(t: Trade): PageContent {
         },
         {
           q: "Who offers the lowest insurance rates for a small tree trimming business?",
-          a: "No single carrier is cheapest for every crew, because each one prices removals, heights, payroll and claims differently. We compare several carriers that write tree work. The lowest real tree-service general liability price we have is a $1,271.18 per year claims-made quote on one tree-service application at about $300K revenue with one W-2 employee. It was not bound, and it is not a trimming-only rate or a benchmark for your crew. Ask for both claims-made and occurrence options and compare the accepted work and height terms, not just the premium.",
+          a: "No single carrier is cheapest for every crew, because each one prices removals, heights, payroll and claims differently. We compare several carriers that write tree work. The lowest real tree-service general liability price we have is a $1,271.18 per year claims-made quote on one tree-service application at about $300K revenue with one W-2 employee. Tree services have also bound at that price, but it is not a trimming-only rate or a benchmark for your crew. Ask for both claims-made and occurrence options and compare the accepted work and height terms, not just the premium.",
         },
         {
           q: "Is stump grinding or land clearing included in a tree-service policy?",
@@ -1082,14 +1082,14 @@ export const TREE_FAMILY_LINKS: { slug: string; label: string }[] = [
 ];
 export const TREE_FAMILY_SLUGS = TREE_FAMILY_LINKS.map((l) => l.slug);
 
-const TREE_PRICE_SENTENCE = `A tree service at about $300K revenue with one W-2 employee received a $1,271.18/yr claims-made general liability quote with no height limit; cranes and bucket trucks are fine. It was not bound. Two other tree services each bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE}/yr.`;
+const TREE_PRICE_SENTENCE = `A tree service at about $300K revenue with one W-2 employee received a $1,271.18/yr claims-made general liability quote with no height limit; cranes and bucket trucks are fine. Tree services have also bound claims-made general liability with us at $1,271.18/yr. Two other tree services each bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE}/yr.`;
 
 function treePriceExamples(work: string): NonNullable<PageContent["priceExamples"]> {
   return {
     heading: "Real tree-service GL prices: a quote and paid policies",
     table: false,
     items: [
-      { business: "Tree service, about $300K revenue, one W-2 employee", price: "$1,271.18/yr, claims-made quote", sentence: "One tree service at about $300K revenue with one W-2 employee received a $1,271.18/year claims-made general liability quote. No height limit; cranes and bucket trucks are fine. It was not bound." },
+      { business: "Tree service, about $300K revenue, one W-2 employee", price: "$1,271.18/yr, claims-made quote", sentence: "One tree service at about $300K revenue with one W-2 employee received a $1,271.18/year claims-made general liability quote. No height limit; cranes and bucket trucks are fine. Tree services have also bound claims-made general liability with us at $1,271.18/year." },
       { business: "Two separate tree-service businesses", price: `${TREE_BOUND_GL_COMPARABLE}/yr each, claims-made policies`, sentence: `Two other tree services each bound claims-made general liability with us at ${TREE_BOUND_GL_COMPARABLE}/year. These were customer-paid policies.` },
     ],
     note: `These are tree-service cases, not an average or a rate for ${work}. Your price depends on the work mix, heights, crew, equipment, state and claims. Compare accepted work, limits and policy form alongside premium.`,

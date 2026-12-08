@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     return [
       // Kevin 2026-10-21: the roofing-leads offer moved to the Cohesive AI site (a copy of /catering-leads there).
       { source: "/roofing-leads", destination: "https://getcohesiveai.com/roofing-leads", permanent: false },
+      // Roof/tree hubs (Kevin 2026-12-08): the 2026 cost-data guides competed with the national pages for the same head
+      // searches and were a subset of them; their study figures moved onto the hubs, so each guide 301s to its hub.
+      { source: "/guides/roofing-insurance-cost-2026-data", destination: "/insurance/roofer", statusCode: 301 },
+      { source: "/guides/tree-service-insurance-cost-2026-data", destination: "/insurance/tree-service", statusCode: 301 },
       {
         source: "/insurance/indiana/pressure-washing-insurance",
         destination: "/insurance/pressure-washing/indiana",

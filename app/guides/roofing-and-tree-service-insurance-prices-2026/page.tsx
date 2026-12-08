@@ -7,11 +7,11 @@ import { COMMON_QUOTES, LARGE_ROOF_BINDS, PRICE_BANDS, PRICE_BINDS, PRICE_DATA_U
 const SLUG = "roofing-and-tree-service-insurance-prices-2026";
 const PATH = `/guides/${SLUG}`;
 const URL = `${SITE_URL}${PATH}`;
-const TITLE = "Roofing and tree service insurance prices in 2026: real quotes and binds";
+const TITLE = "Roofing and tree service insurance price data 2026: quotes and bound policies";
 const DESCRIPTION = `Real 2026 general liability prices from ${PRICE_SUMMARY.roof.businesses} roofers and ${PRICE_SUMMARY.tree.businesses} tree services we quoted: roofing $1,895.09 a year occurrence, tree service $1,371.18 claims-made, $1M/$2M. By state, revenue and policy type.`;
 
 export const metadata: Metadata = {
-  title: "Roofing & Tree Service Insurance Prices 2026: Real Data | Cohesive",
+  title: "Roofing & Tree Service Insurance Price Data 2026: Quotes and Binds | Cohesive",
   description: DESCRIPTION,
   alternates: { canonical: PATH },
   openGraph: { title: TITLE, description: DESCRIPTION, type: "article", url: PATH, modifiedTime: PRICE_DATA_UPDATED },
@@ -72,6 +72,7 @@ export default function RoofTreePriceData() {
         <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{TITLE}</h1>
         <p className="mt-5 text-lg leading-8 text-slate-700">Roofers we quoted since November 16, 2026 most often got {usd(roof.since.occurrence)} a year for $1M/$2M occurrence general liability, or {usd(roof.since.claimsMade)} claims-made. Tree services most often got {usd(tree.since.claimsMade)} claims-made or {usd(tree.since.occurrence)} occurrence. These are our own quotes and binds for {PRICE_SUMMARY.roof.businesses} roofing companies and {PRICE_SUMMARY.tree.businesses} tree services from October 20 to November 26, 2026.</p>
         <p className="mt-5 text-sm text-slate-500">By Cohesive Insurance Services · licensed producer <Link href={PRODUCER_PATH} className="underline hover:text-blue-700">{PRODUCER_NAME}</Link> · Last updated <time dateTime={PRICE_DATA_UPDATED}>{longDate(PRICE_DATA_UPDATED)}</time></p>
+        <p className="mt-4 rounded-lg border border-blue-100 bg-[#F7F9FF] px-4 py-3 text-base text-slate-700">This is the full dataset behind our price pages. For your own price, coverage explained and a quote, see <Link href="/insurance/roofer" className="font-semibold text-blue-700 underline">roofing insurance cost</Link> or <Link href="/insurance/tree-service" className="font-semibold text-blue-700 underline">tree service insurance cost</Link>.</p>
       </header>
 
       <nav aria-label="On this page" className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-5"><h2 className="font-bold">On this page</h2><ul className="mt-3 space-y-2 text-sm leading-6">{toc.map(([id, label]) => <li key={id}><a href={`#${id}`} className="text-blue-700 hover:underline">{label}</a></li>)}</ul></nav>
@@ -138,11 +139,9 @@ export default function RoofTreePriceData() {
       <section aria-labelledby="related" className="mt-10">
         <h2 id="related" className="text-xl font-bold">Related data</h2>
         <ul className="mt-3 space-y-2 text-sm leading-6">
-          <li><Link href="/guides/roofing-insurance-cost-2026-data" className="text-blue-700 underline">Roofing insurance cost: 2026 data across carriers →</Link></li>
-          <li><Link href="/guides/tree-service-insurance-cost-2026-data" className="text-blue-700 underline">Tree service insurance cost: 2026 data across carriers →</Link></li>
+          <li><Link href="/insurance/roofer" className="text-blue-700 underline">Roofing insurance cost: prices by state and revenue, and coverage explained →</Link></li>
+          <li><Link href="/insurance/tree-service" className="text-blue-700 underline">Tree service insurance cost: prices by state and revenue, and coverage explained →</Link></li>
           <li><Link href="/guides/contractor-insurance-cost-by-trade-2026" className="text-blue-700 underline">Contractor insurance cost by trade →</Link></li>
-          <li><Link href="/insurance/roofer" className="text-blue-700 underline">Roofing insurance →</Link></li>
-          <li><Link href="/insurance/tree-service" className="text-blue-700 underline">Tree service insurance →</Link></li>
         </ul>
       </section>
     </div>
