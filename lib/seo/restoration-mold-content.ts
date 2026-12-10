@@ -365,7 +365,7 @@ const dryingFact: Fact = {
 
 const rrpFact: Fact = {
   title: "Lead-safe rules still apply to emergency tear-out in older homes",
-  body: "Paid work that disturbs paint in homes and child-occupied facilities built before 1978 falls under EPA's Renovation, Repair and Painting rule, and demolition of painted surfaces is covered at any size. Emergency renovations, such as work after a flood or fire, are exempt from warning signs, containment, waste handling, training and certification only to the extent needed to respond to the emergency. They are not exempt from cleaning, cleaning verification by a certified renovator, or recordkeeping. Your firm needs RRP certification before cutting drywall or trim in an older home.",
+  body: "Paid work that disturbs paint in homes and child-occupied facilities built before 1978 falls under EPA's Renovation, Repair and Painting rule, and demolition of painted surfaces is covered at any size. Emergency renovations, such as work after a flood or fire, are exempt from warning signs, containment, waste handling, training and certification only to the extent needed to respond to the emergency. They are not exempt from cleaning, cleaning verification by a certified renovator, or recordkeeping. Outside that emergency window, your firm needs RRP certification before cutting drywall or trim in an older home, and a certified renovator still has to do the cleaning verification on emergency jobs.",
   source: SRC.rrpEmergency,
 };
 
@@ -400,7 +400,7 @@ const floridaAobFact: Fact = {
 };
 
 const waterCoverages = [
-  { name: "General liability", desc: "Covers damage you cause to the customer's building or belongings and injuries on the job, plus completed work. Check the class description: a water and fire restoration class can state that it excludes mold remediation, and many policies carry a fungi or bacteria exclusion. Property managers and claims networks usually ask for $1M per occurrence / $2M aggregate." },
+  { name: "General liability", desc: "Covers third-party bodily injury and damage you cause to the customer's building, plus completed work. Belongings you pack out or hold in your care need bailee coverage (below). Check the class description: a water and fire restoration class can state that it excludes mold remediation, and many policies carry a fungi or bacteria exclusion. Property managers and claims networks usually ask for $1M per occurrence / $2M aggregate." },
   { name: "Contractors pollution liability", desc: "Quoted as its own policy, separate from general liability. Sewage backups, Category 3 water and mold are contamination claims that general liability often excludes. Ask whether a proposed policy names mold, bacteria and sewage, and pick a limit that matches your program agreements. One national claims network lists $1M." },
   { name: "Mold remediation work", desc: "If you remove moldy materials past the dry-out, say so. Our specialty market writes mold remediation contractors, so the work can be quoted and named instead of left out." },
   { name: "Workers' comp", desc: "Required in almost every state once you have employees. Extraction, demolition and overnight emergency calls carry slips, cuts, electrical and lifting injuries, so report payroll by the work each person does." },
@@ -411,7 +411,7 @@ const waterCoverages = [
 ];
 
 const fireCoverages = [
-  { name: "General liability", desc: "Covers damage your crews cause to the customer's building or contents and injuries on the job, including damage from cleaning chemicals and odor treatments. Check the class description and exclusions: a water and fire restoration class can exclude mold remediation, and pollution exclusions can reach soot and residues." },
+  { name: "General liability", desc: "Covers third-party bodily injury and damage your crews cause to the customer's building, including damage from cleaning chemicals and odor treatments. Contents you pack out or hold in your care need bailee coverage (below). Check the class description and exclusions: a water and fire restoration class can exclude mold remediation, and pollution exclusions can reach soot and residues." },
   { name: "Contractors pollution liability", desc: "Quoted as its own policy, separate from general liability. Ask which contaminants the proposed policy names, and whether it limits or excludes asbestos and lead, before you rely on it for fire tear-out." },
   { name: "Contents and pack-out (bailee)", desc: "Fire jobs often mean packing out a whole house or office, cleaning it and storing it for months. Customer property in your care, in transit or in your warehouse needs bailee coverage, placed individually. Tell us the value you usually hold and where you store it." },
   { name: "Tools and equipment (inland marine)", desc: "Covers your own HEPA air scrubbers, ozone and hydroxyl generators, thermal foggers, soda or dry-ice blasting rigs, and generators on site, in the truck or in storage." },
