@@ -35,6 +35,9 @@ import { englishLanguages } from "@/lib/es/pages";
 import { isHubSlug, withHub } from "@/lib/seo/trade-hubs";
 import TradeHubSections from "@/components/TradeHubSections";
 
+// Water and fire damage restoration pages are spokes of /insurance/restoration (2026-12-10).
+const RESTORATION_SPOKE_SLUGS = ["water-damage-restoration", "fire-damage-restoration"];
+
 // Hub-and-spoke (2026-10-02): concept pages link up to the restaurant hub, and the hub links down to
 // every concept. Neither link existed before.
 const RESTAURANT_BREADCRUMBS = [
@@ -153,7 +156,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         relatedLinksHeading={TREE_FAMILY_SLUGS.includes(trade.slug) ? "Tree service insurance by type of work" : restorationMoldLinks(trade.slug)?.heading}
         relatedLinks={TREE_FAMILY_SLUGS.includes(trade.slug) ? TREE_FAMILY_LINKS.filter((l) => l.slug !== trade.slug).map((l) => ({ label: l.label, href: `/insurance/${l.slug}` })) : restorationMoldLinks(trade.slug)?.links}
         stateLinksHeading={`${trade.name} insurance by state`}
-        breadcrumbs={hub ? [{ label: "Insurance guides", href: "/insurance" }, { label: hub === "roofer" ? "Roofing insurance cost" : "Tree service insurance cost", href: `/insurance/${hub}` }] : undefined}
+        breadcrumbs={hub ? [{ label: "Insurance guides", href: "/insurance" }, { label: hub === "roofer" ? "Roofing insurance cost" : "Tree service insurance cost", href: `/insurance/${hub}` }] : RESTORATION_SPOKE_SLUGS.includes(trade.slug) ? [{ label: "Insurance guides", href: "/insurance" }, { label: "Restoration insurance", href: "/insurance/restoration" }] : undefined}
         hubTop={hub ? <TradeHubSections slug={hub} part="summary" /> : undefined}
         hubAfterQuote={hub ? <TradeHubSections slug={hub} part="tables" /> : undefined}
         stateLinks={states.map((s) => ({
