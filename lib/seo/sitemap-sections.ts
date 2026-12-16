@@ -128,7 +128,7 @@ function buildSections(): Record<SitemapSection, Entry[]> {
   const hub = [{ url: `${BASE}/insurance`, lastModified: "2026-11-18", changeFrequency: "monthly" as const }];
 
   const verticals = [
-    ...VERTICALS.filter((v) => v.slug !== "bar").map((v) => v.slug),
+    ...VERTICALS.map((v) => v.slug),
     ...TRADES.map((t) => t.slug),
   ].map(
     (slug) => ({
@@ -139,7 +139,7 @@ function buildSections(): Record<SitemapSection, Entry[]> {
     }),
   );
 
-  const foodStates = STATE_VERTICALS.filter((vs) => vs !== "bar").flatMap((vs) =>
+  const foodStates = STATE_VERTICALS.flatMap((vs) =>
     STATES.map((s) => ({
       url: `${BASE}/insurance/${vs}/${s.slug}`,
       changeFrequency: "monthly" as const,

@@ -8,7 +8,7 @@ Module._load=function(req,parent,isMain){if(req.startsWith('@/'))req=path.join(r
 const R=p=>require(path.join(root,p));
 // Near-miss rewrites (lib/seo/near-miss-meta.ts) set title as {absolute}; read the rendered text either way.
 const T=t=>t&&typeof t==='object'?(t.absolute??t.default):t;
-const prices=R('lib/seo/restaurant-prices.ts'),{HEADLINE_PRICES:H}=prices;
+const prices=R('lib/seo/restaurant-prices.ts'),{HEADLINE_PRICES:H}=prices,bar=R('lib/seo/bar-content.ts');
 const {RESTAURANT_CITY_TYPES}=R('lib/seo/restaurant-types.ts'),{VERTICALS}=R('lib/seo/data.ts');
 const vRoute=R('app/insurance/[vertical]/page.tsx'),gRoute=R('app/insurance/[vertical]/[geo]/page.tsx'),mRoute=R('app/insurance/[vertical]/[geo]/[metro]/page.tsx');
 
@@ -17,7 +17,7 @@ assert.equal(H.coffeeShop.sentence,'a coffee shop was quoted $686 a year for gen
 assert.equal(H.caterer.sentence,'a caterer we insure pays $597 a year for general liability');
 assert.equal(H.fullService.sentence,'a full-service restaurant we insure pays $1,153 a year for liability and property');
 assert.equal(H.quickService.sentence,'a quick-service restaurant was quoted $1,167 a year for liability and personal property');
-// Kevin's mapping; bar has no price.
+// Kevin's mapping; bar has no restaurant headline (its own bar binds live in bar-content.ts).
 const EXPECT={'coffee-shop':'coffeeShop',bakery:'coffeeShop','juice-bar':'coffeeShop',catering:'caterer','fast-food-restaurant':'quickService',deli:'quickService','food-truck':'quickService',restaurant:'fullService','fine-dining-restaurant':'fullService'};
 for(const [slug,key] of Object.entries(EXPECT))assert.equal(prices.headlinePrice(slug),H[key],slug);
 assert.equal(prices.headlinePrice('bar'),undefined);
@@ -42,16 +42,28 @@ assert.equal(prices.headlinePrice('donut-shop'),H.quickService,'a donut shop fri
   assert.ok(title.length<=60,`${url} title ${title.length}: ${title}`);
   assert.ok(description.length<=155,`${url} description ${description.length}: ${description}`);
   const snippet=`${title} ${description}`;
-  assert.doesNotMatch(snippet,/from \$/i,`${url}: no "from $X"`);
+  // Bar (Kevin 2026-12-16) leads with a BOUND liquor price: "Liquor Liability Bound from $626/yr".
+  if(params.vertical!=='bar')assert.doesNotMatch(snippet,/from \$/i,`${url}: no "from $X"`);
   assert.doesNotMatch(snippet,/policy we wrote|caterer in New York/,url);
   if(params.geo!=='new-york')assert.doesNotMatch(snippet,/New York/,`${url}: New York on a non-NY page`);
   const h=prices.headlinePrice(params.vertical);
   if(!h){
-   assert.equal(params.vertical,'bar');assert.doesNotMatch(snippet,/\$\d/,`${url}: bar pages carry no price`);
-   assert.equal(md.robots?.index,false,`${url}: bar pages stay noindexed`);
-   const barBody=JSON.stringify((await route.default({params:Promise.resolve(params)})).props.content);
-   for(const p of Object.values(H))assert.ok(!barBody.includes(p.sentence)&&!barBody.includes(`$${p.usd.toLocaleString('en-US')}`),`${url}: bar body carries a restaurant headline price`);
-   continue;
+   // Bar pages (Kevin 2026-12-16): indexable, priced with bar binds only, never a restaurant price.
+   assert.equal(params.vertical,'bar');assert.equal(md.robots,undefined,`${url}: bar pages are indexable`);
+   assert.ok(title.includes('$626/yr')&&/Bound/.test(title),`${url}: bar title leads with the bound $626 liquor price: ${title}`);
+   assert.match(description,/liquor liability we've bound starts at \$626\/yr/,`${url}: ${description}`);
+   const barPage=await route.default({params:Promise.resolve(params)});assert.equal(barPage.props.formMode,'bar',`${url}: bar lead mode`);
+   const barBody=JSON.stringify(barPage.props.content);
+   for(const p of Object.values(H))assert.ok(!barBody.includes(p.sentence),`${url}: bar body carries a restaurant headline`);
+   const allowed=new Set([...bar.BAR_PRICE_FIGURES,...bar.BAR_SALES_FIGURES]);
+   // State facts are reused researched law (a Kansas payroll threshold, South Carolina's required limit), never premiums.
+   const priceText=JSON.stringify({...barPage.props.content,stateFacts:[]});
+   for(const m of priceText.match(/\$\d[\d,]*\d|\$\d/g)??[])assert.ok(allowed.has(m),`${url}: ${m} is not an approved bar figure`);
+   assert.doesNotMatch(JSON.stringify(barPage.props.content.stateFacts),/\$[\d,]+(?:\/yr| a year| per year)/,`${url}: a premium in a state fact`);
+   assert.ok(barPage.props.content.heroSub.startsWith('Liquor liability we have bound for bars starts at $626/yr'),url);
+   assert.doesNotMatch(barBody+snippet,/\u2014/,`${url}: no em dashes`);
+   if(params.geo!=='new-york')assert.doesNotMatch(barBody,/New York/,`${url}: New York on a non-NY bar page`);
+   priced++;continue;
   }
   // The description carries this type's approved sentence, and no other type's price.
   assert.ok(description.includes(h.sentence)||description===`${h.sentence[0].toUpperCase()}${h.sentence.slice(1)}.`,`${url}: ${description}`);
@@ -104,7 +116,7 @@ assert.equal((pageSrc.match(/<StartupQuoteForm /g)||[]).length,1);
  const typeState=RT.RESTAURANT_TYPES.flatMap(t=>RT.RESTAURANT_TYPE_STATES.map(st=>[t.slug,st.slug]));
  const restSm=new Set(SM.sitemapSection('restaurant').map(e=>e.url));
  const out=typeState.filter(([t,st])=>!restSm.has(`https://www.cohesiveinsure.com/insurance/${t}/${st}`));
- assert.equal(typeState.length,1900);assert.equal(out.length,1122,'1,122 zero-impression type x state URLs leave the sitemap');
+ assert.equal(typeState.length,1950);assert.equal(out.length,1122,'1,122 zero-impression type x state URLs leave the sitemap');
  // Independent fixture from the same Search Console pull: pages WITH impressions stay, sampled zero-impression pages go.
  for(const u of ['fast-food-restaurant/new-york','deli/new-york','bakery/new-york','coffee-shop/north-carolina'])assert.ok(restSm.has(`https://www.cohesiveinsure.com/insurance/${u}`),`${u} had impressions and stays`);
  for(const u of ['soul-food-restaurant/alabama','korean-restaurant/wyoming','halal-restaurant/vermont'])assert.ok(!restSm.has(`https://www.cohesiveinsure.com/insurance/${u}`),`${u} had 0 impressions and leaves`);
@@ -147,5 +159,5 @@ assert.equal((pageSrc.match(/<StartupQuoteForm /g)||[]).length,1);
   for(const [g,abbr] of [['new-york','NY'],['pennsylvania','PA']]){const t=T((await gRoute.generateMetadata({params:Promise.resolve({vertical:'snow-removal',geo:g})})).title);
    assert.ok(t.includes(abbr)&&t.includes('Quotes from $783/yr')&&t.length<=60,`snow-removal/${g}: ${t}`);}
   const mR=mRoute;const hou=await mR.generateMetadata({params:Promise.resolve({vertical:'electrician',geo:'texas',metro:'houston'})});assert.match(T(hou.title),/^Electrician Insurance in Houston/,T(hou.title));}
- console.log(`PASS: ${seen.size} restaurant-family pages (${priced} titles priced): titles <=60 and descriptions <=155, each with its own type's approved price (bar: none), no "from $X", no New York caterer, no NY on non-NY pages; cost guide carries the four approved lines and is in the sitemap.`);
+ console.log(`PASS: ${seen.size} restaurant-family pages (${priced} titles priced): titles <=60 and descriptions <=155, each with its own type's approved price (bar: its own bound liquor price), no "from $X", no New York caterer, no NY on non-NY pages; cost guide carries the four approved lines and is in the sitemap.`);
 })().catch(e=>{console.error(e);process.exitCode=1;});

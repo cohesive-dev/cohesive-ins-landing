@@ -53,7 +53,7 @@ function hubBreadcrumbs(label: string, href: string) {
   return [{ label: "Insurance guides", href: "/insurance" }, { label, href }];
 }
 
-// State pages: /insurance/{restaurant|bar}/{state} (food) and
+// State pages: /insurance/restaurant/{state} (food), /insurance/{restaurant type}/{state} and
 // /insurance/{trade}/{state} (trades x 50 jurisdictions; roofing NY/FL restored 2026-10-22).
 // Content is composed per-combo; unknown combos 404.
 
@@ -122,7 +122,6 @@ async function baseMetadata(vertical: string, geo: string): Promise<Metadata> {
     title: content.title,
     description: content.metaDescription,
     alternates: { canonical: `/insurance/${vertical}/${geo}` },
-    ...(vertical === "bar" ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -162,7 +161,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         eyebrow={`${restaurantType.name} · ${state.name}`}
         source={`seo-${restaurantType.slug}-${state.slug}`}
         areaServed={state.name}
-        formMode="restaurant"
+        formMode={restaurantType.slug === "bar" ? "bar" : "restaurant"}
         restaurantPageType={{ slug: restaurantType.slug, noun: restaurantType.noun }}
         costHeading={`How ${withArticle(restaurantType.noun)} quote is built in ${state.name}`}
         coverageHeading={`Coverage questions for ${withArticle(state.name)} ${restaurantType.noun}`}
@@ -245,7 +244,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       eyebrow={`${vertical.name} · ${state.name}`}
       source={`seo-${vertical.slug}-${state.slug}`}
       areaServed={state.name}
-      formMode={vertical.slug === "bar" ? "bar" : "restaurant"}
+      formMode="restaurant"
       restaurantPageType={{ slug: vertical.slug, noun: vertical.noun }}
       costHeading={`What ${vertical.noun} insurance costs in ${state.name}`}
       coverageHeading={`The coverage ${withAbbrArticle(state.abbr)} ${vertical.noun} needs`}
