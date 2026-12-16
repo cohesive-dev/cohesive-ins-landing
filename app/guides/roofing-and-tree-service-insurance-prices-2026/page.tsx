@@ -141,6 +141,7 @@ export default function RoofTreePriceData() {
         <ul className="mt-3 space-y-2 text-sm leading-6">
           <li><Link href="/insurance/roofer" className="text-blue-700 underline">Roofing insurance cost: prices by state and revenue, and coverage explained →</Link></li>
           <li><Link href="/insurance/tree-service" className="text-blue-700 underline">Tree service insurance cost: prices by state and revenue, and coverage explained →</Link></li>
+          <li><Link href="/guides/contractor-insurance-price-index-2026" className="text-blue-700 underline">2026 contractor insurance price index: real prices by trade →</Link></li>
           <li><Link href="/guides/contractor-insurance-cost-by-trade-2026" className="text-blue-700 underline">Contractor insurance cost by trade →</Link></li>
         </ul>
       </section>

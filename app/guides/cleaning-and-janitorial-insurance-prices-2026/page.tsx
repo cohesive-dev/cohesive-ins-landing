@@ -46,6 +46,7 @@ export default function CleaningPriceData() {
     methodology={<P>A business counts as cleaning when its application, class of work or business name is house cleaning, residential or commercial cleaning, or janitorial. Too few cleaning businesses were quoted for workers&apos; comp or commercial property to publish those lines.</P>}
     quoteLinks={[{ href: "/insurance/cleaning#quote", label: "Get a cleaning insurance quote" }]}
     related={[
+      { href: "/guides/contractor-insurance-price-index-2026", label: "2026 contractor insurance price index: real prices by trade" },
       { href: "/guides/contractor-insurance-cost-by-trade-2026", label: "Contractor insurance cost by trade" },
       { href: "/guides/cleaning-insurance-customer-property-damage", label: "Does cleaning insurance cover customer property damage?" },
       { href: "/insurance/cleaning", label: "Cleaning business insurance" },

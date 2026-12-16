@@ -7,6 +7,8 @@
 // (restaurant-prices.ts RESTAURANT_FLOOR.pkg); "same-day quote for most restaurants under 35% alcohol" is the state
 // pages' own FAQ answer (data.ts); the Charlotte permit fact is restaurant-cities.ts; $3,774 is the bound electrician
 // workers' comp policy (workers-comp-resources.ts); $693 is the demolition claims-made quote (trade-prices.ts).
+import { TRADE_PRICES } from "@/lib/seo/trade-prices";
+
 export type NearMissMeta = { title: string; description: string; previous: { title: string; description: string } };
 
 const restaurantState = (state: string, abbr: string): NearMissMeta => ({
@@ -17,6 +19,32 @@ const restaurantState = (state: string, abbr: string): NearMissMeta => ({
     description: `${state} restaurant insurance: a full-service restaurant we insure pays $1,153 a year for liability and property. What ${state} requires.`,
   },
 });
+
+// Tree service state pages (Kevin 2026-12-16 overnight SEO/LLM ask). These are not position 6-14 pages: in the 28 days
+// to 2026-12-14 (GSC, final data) the priced tree state pages drew about 7,000 impressions at positions ~38-55 with no
+// clicks, almost all on national question queries ("how much is tree service insurance", "tree trimming insurance cost").
+// The title now asks that question and answers it with the page's own price. The price is read from TRADE_PRICES, the
+// same figure the page body shows, so the title follows it ($1,271 before the 12/16 price PR, $1,371 after) and the two
+// cannot disagree whichever PR merges first. Only the states that show a price are listed (Iowa and Oklahoma are price-free).
+const treeState = (state: string, abbr: string): NearMissMeta => {
+  const usd = TRADE_PRICES["tree-service"].usd;
+  const price = `$${usd.toLocaleString("en-US")}`;
+  return {
+    title: `How Much Is Tree Service Insurance in ${state}? ${price}/yr`,
+    description: `In ${abbr}, tree service insurance costs ${price} a year (about $${Math.round(usd / 12)}/mo) for claims-made general liability, a real quote. What ${state} requires and what moves the price.`,
+    previous: {
+      title: `${state} Tree Service Insurance: Quotes from $1,271/yr`,
+      description: `${state} tree service insurance quotes from $1,271/yr: a real claims-made GL quote for a tree service at about $300K revenue with one W-2 employee.`,
+    },
+  };
+};
+
+const TREE_STATES: [string, string, string][] = [
+  ["georgia", "Georgia", "GA"], ["illinois", "Illinois", "IL"], ["pennsylvania", "Pennsylvania", "PA"], ["wisconsin", "Wisconsin", "WI"],
+  ["colorado", "Colorado", "CO"], ["virginia", "Virginia", "VA"], ["new-jersey", "New Jersey", "NJ"], ["arizona", "Arizona", "AZ"],
+  ["mississippi", "Mississippi", "MS"], ["massachusetts", "Massachusetts", "MA"], ["kansas", "Kansas", "KS"], ["idaho", "Idaho", "ID"],
+  ["hawaii", "Hawaii", "HI"],
+];
 
 export const NEAR_MISS_META: Record<string, NearMissMeta> = {
   "/insurance/restaurant/tennessee": restaurantState("Tennessee", "TN"),
@@ -48,6 +76,7 @@ export const NEAR_MISS_META: Record<string, NearMissMeta> = {
       description: "New York demolition contractor insurance from $693/yr, a real quote for an interior (nonstructural) demolition contractor at about $150K revenue.",
     },
   },
+  ...Object.fromEntries(TREE_STATES.map(([slug, state, abbr]) => [`/insurance/tree-service/${slug}`, treeState(state, abbr)])),
 };
 
 // Applies a page's near-miss title/description (and the matching Open Graph/Twitter text where the page sets them).
