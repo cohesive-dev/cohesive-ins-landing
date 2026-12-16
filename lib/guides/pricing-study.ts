@@ -64,10 +64,11 @@ export const PRICING_STUDY_GUIDES: RestaurantGuide[] = [
   },
   {
     ...common,
+    updatedAt: "2026-12-16",
     slug: "contractor-insurance-cost-by-trade-2026",
     title: "Contractor insurance cost by trade in 2026: real quotes for 8 trades",
     metaTitle: "Contractor Insurance Cost by Trade (2026 Data)",
-    description: "What roofers, tree services, general contractors, landscapers, painters, handymen, cleaners and HVAC contractors paid for $1M/$2M general liability in fall 2026.",
+    description: "What roofers, tree services, general contractors, landscapers, painters, handymen, cleaners and HVAC contractors were quoted for $1M/$2M general liability in fall 2026.",
     intro: "We quoted general liability for more than 900 contracting and service businesses between September 25 and November 19, 2026. Here is the median price at the cheapest carrier for each trade, for $1 million per occurrence and $2 million aggregate limits.",
     industry: "Contractors",
     tradeLabel: "Contractor",
@@ -77,8 +78,8 @@ export const PRICING_STUDY_GUIDES: RestaurantGuide[] = [
         id: "by-trade",
         title: "General liability price by trade",
         paragraphs: [
-          "Roofing (271 businesses): $1,895 occurrence, $1,447 claims-made. Other carriers' median: $3,274.",
-          "Tree service (226 businesses): $1,707 occurrence, $1,271 claims-made. Other carriers' median: $1,742.",
+          "Roofing (271 businesses): $1,895 occurrence. A roofer at about $377K revenue was quoted $1,795 occurrence (about $150 a month).",
+          "Tree service (226 businesses): $1,707 occurrence. Our most common tree claims-made quote since mid-November 2026 is $1,371. Other carriers' median: $1,742.",
           "General contractor / remodeler (263 businesses): $894 occurrence, $638 claims-made. Other carriers' median: $1,150.",
           "Landscaping (44 businesses): $1,228 occurrence, $935 claims-made.",
           "Painting (34 businesses): $894 occurrence, $638 claims-made.",

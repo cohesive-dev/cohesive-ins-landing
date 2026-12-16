@@ -1391,7 +1391,7 @@ function Footer() {
 
         <p className="md:ml-[33.333%] mb-10 text-sm">
           <Link href="/insurance/tree-service" className="font-semibold text-white hover:underline">Tree service insurance cost</Link>
-          {" "}shows real 2026 quotes by state and revenue, from $1,271.18 a year claims-made with no height limit. Review tree-removal and height questions for{" "}
+          {" "}shows real 2026 quotes by state and revenue, most commonly $1,371.18 a year claims-made with no height limit. Review tree-removal and height questions for{" "}
           <Link href="/insurance/tree-service/georgia" className="font-semibold text-white hover:underline">Georgia</Link>
           {" "}and{" "}
           <Link href="/insurance/tree-service/north-carolina" className="font-semibold text-white hover:underline">North Carolina</Link>.

@@ -133,7 +133,7 @@ export const CONTRACTOR_RESOURCES: RestaurantGuide[] = [
     ],
   },
   {
-    ...common, updatedAt: "2026-11-18", slug: "tree-service-insurance-quote-checklist", title: "Tree-service insurance quote checklist: heights, cranes and subcontractors", category: "Tree-work preparation", industry: "Tree services", tradeLabel: "Tree service", insurancePath: "/insurance/tree-service",
+    ...common, updatedAt: "2026-12-16", slug: "tree-service-insurance-quote-checklist", title: "Tree-service insurance quote checklist: heights, cranes and subcontractors", category: "Tree-work preparation", industry: "Tree services", tradeLabel: "Tree service", insurancePath: "/insurance/tree-service",
     description: "Use two documented tree-service proposals to compare total charges, height terms, payroll and subcontractor rating bases, then prepare your own work checklist.",
     intro: "A tree-service premium makes sense only beside the work and rating figures in its proposal. Two saved examples from different businesses show how fees, height terms and subcontractors change what must be checked.",
     sections: [
@@ -154,8 +154,8 @@ export const CONTRACTOR_RESOURCES: RestaurantGuide[] = [
         id: "documented-total-and-rating",
         title: "Two tree proposals: total charges and subcontractor rating",
         paragraphs: [
-          "A saved Virginia tree-business packet displayed a $1,500 premium, $35.99 in taxes and $75 in other fees. Its pay-in-full estimate was $1,610.99 plus transaction fees. The packet used $25,000 payroll and listed an exclusion for work above 60 feet along with a separate tree-felling height limitation. Those are document facts, not a promise about another tree company's premium or coverage.",
-          "A different Virginia tree-business proposal showed $20,000 payroll and $30,000 in subcontracted-work cost. Its schedule added a $1,500 minimum tree-class premium and $286 for subcontracted work, producing a $1,786 GL premium, with a $1,000 per-claim deductible including loss-adjustment expense and defense costs. Its gross revenue was not established by that schedule.",
+          "A saved Virginia tree-business packet listed $35.99 in taxes and $75 in other fees on top of the premium, and its pay-in-full estimate added transaction fees. The packet used $25,000 payroll and listed an exclusion for work above 60 feet along with a separate tree-felling height limitation. Those are document facts, not a promise about another tree company's premium or coverage.",
+          "A different Virginia tree-business proposal showed $20,000 payroll and $30,000 in subcontracted-work cost. Its schedule added $286 for subcontracted work on top of a minimum tree-class premium, with a $1,000 per-claim deductible including loss-adjustment expense and defense costs. Its gross revenue was not established by that schedule.",
           "These businesses and terms differ, so subtracting their prices would not isolate the cost of subcontractors or height restrictions. For your own comparison, ask both reviewers to price the same receipts, payroll, subcontracted tasks, work heights and requested limits, then compare total charges and full endorsements."
         ],
         checklist: [

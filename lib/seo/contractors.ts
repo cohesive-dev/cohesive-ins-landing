@@ -921,7 +921,7 @@ export function buildContractorNational(t: Trade): PageContent {
       heroH1: "Roofing Insurance Cost: Real Quotes by Business Size",
       heroSub: "A roofer at about $377K revenue received a real $1,795.09/yr occurrence general liability quote, about $150 a month, covering residential and commercial roofing. Compare it with other quotes by business size.",
       costNarrative: [
-        "A roofer at about $377K revenue, $133K subcontracted and no W-2 employees received a $1,795.09/yr occurrence general liability quote (about $150 a month) covering residential and commercial roofing, plus the gutter, siding and decking work roofers often take on. The same application also got a $1,359.42/yr claims-made option. A roofer at about $800K revenue received a $4,280/yr occurrence quote, and one at about $1.8M revenue received a $12,220/yr occurrence quote. These are real quotes, not averages or state-specific rates. The policy forms have different terms, so compare the work and coverage as well as the price.",
+        "A roofer at about $377K revenue, $133K subcontracted and no W-2 employees received a $1,795.09/yr occurrence general liability quote (about $150 a month) covering residential and commercial roofing, plus the gutter, siding and decking work roofers often take on. Since mid-November 2026 our most common roofing quote has been $1,895/yr for occurrence general liability, and a roofer at about $1.8M revenue received a $12,220/yr occurrence quote. These are real quotes, not averages or state-specific rates, so compare the work and coverage as well as the price.",
         "Larger roofers we have bound: a residential roofing company at about $1.3M revenue pays $5,273/yr for general liability, and a roofing company at about $4M revenue that was paying about $50,000 a year with another carrier bound with us at $20,241/yr. Re-shopping a large roofing account is often worth it, because carriers rate the same revenue and subcontracting very differently.",
         ...content.costNarrative.slice(1),
       ],
@@ -933,12 +933,11 @@ export function buildContractorNational(t: Trade): PageContent {
           // Separate QC-verified NY indication q_ext_d543b5d3cada976844c3. These are
           // agency-assumed exposure figures, not the applicant's reported financials.
           { business: "A New York roofer, $150K subcontracted, $100K W-2 payroll, one employee (agency-assumed figures)", revenue: "About $475K", price: "$1,795/yr, occurrence quote", sentence: "A separate New York roofing application returned a $1,795/yr occurrence general liability quote on our stated assumptions of $475K revenue, $150K subcontracted, $100K W-2 payroll and one employee, with $1M/$2M limits and a $2,500 self-insured retention." },
-          { business: "A roofer, $200K subcontracted, $50K W-2 payroll", revenue: "About $800K", price: "$4,280/yr, quoted", sentence: "A roofer at about $800K revenue, $200K subcontracted and $50K W-2 payroll received a $4,280/yr occurrence general liability quote." },
           ...examples.items.slice(3, 5),
           { business: "A roofer, $420K subcontracted, no W-2 employees", revenue: "About $1.8M", price: "$12,220/yr, quoted", sentence: "A roofer at about $1.8M revenue, $420K subcontracted and no W-2 employees received a $12,220/yr occurrence general liability quote." },
           ...examples.items.slice(5),
         ],
-        note: "Whole-dollar table prices are rounded from real quotes or bound policies in our book. The exact $1,359.42 claims-made and $1,795.09 occurrence quotes for the $377K roofer came from the same application, but the forms differ. A lower price alone does not mean suitable coverage. Revenue, subcontracted work, payroll and the share of commercial work can change the quote.",
+        note: "Whole-dollar table prices are rounded from real quotes or bound policies in our book. The $1,795 quote is one roofer's application; $1,895 is our most common roofing occurrence quote since mid-November 2026. A lower price alone does not mean suitable coverage. Revenue, subcontracted work, payroll and the share of commercial work can change the quote.",
       } : undefined,
       stateFacts: [
         {
@@ -947,7 +946,7 @@ export function buildContractorNational(t: Trade): PageContent {
         },
         {
           title: "Show subcontracted work apart from payroll",
-          body: "The $1,359.42 claims-made and $1,795.09 occurrence general liability quotes shown here were for the same roofer with about $377K in revenue, $133K subcontracted and no W-2 employees. Send those figures separately, plus the work your subcontractors perform and any insurance requirements in their agreements. These are one real case, not a rate for every business at that revenue.",
+          body: "The $1,795.09 occurrence general liability quote shown here was for a roofer with about $377K in revenue, $133K subcontracted and no W-2 employees; $1,895 is our most common occurrence quote for roofers since mid-November 2026. Send those figures separately, plus the work your subcontractors perform and any insurance requirements in their agreements. These are real cases, not a rate for every business at that revenue.",
         },
         {
           title: "Check the roof-leak and contract terms",
@@ -1000,7 +999,7 @@ export function buildContractorNational(t: Trade): PageContent {
   if (t.slug === "tree-service") {
     return {
       ...content,
-      title: "Tree Service Insurance Cost: $1,271, No Height Limit",
+      title: "Tree Service Insurance Cost: $1,371, No Height Limit",
       priceExamples: {
         ...treePriceExamples("trimming"),
         note: "The lower figure is a quote on a different application. These three cases are not an average or a rate for trimming, removal, or a particular state. Compare accepted work, limits and policy form alongside premium.",
@@ -1023,15 +1022,15 @@ export function buildContractorNational(t: Trade): PageContent {
         ...content.faqs,
         {
           q: "How much does tree trimming insurance cost?",
-          a: `A tree service at about $300K revenue with one W-2 employee received a $1,271.18 per year claims-made general liability quote. That quote has no height limit, and cranes and bucket trucks are fine. Tree services have also bound claims-made general liability with us at that price; it is not an average or a trimming-only rate. Two other tree services bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE} per year. Your quote depends on the share of trimming versus removal, working heights, crew, equipment, location and claims.`,
+          a: `A tree service received a $1,371.18 per year claims-made general liability quote, our most common tree-service quote since mid-November 2026. That quote has no height limit, and cranes and bucket trucks are fine. Tree services have also bound claims-made general liability with us at that price; it is not an average or a trimming-only rate. Two other tree services bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE} per year. Your quote depends on the share of trimming versus removal, working heights, crew, equipment, location and claims.`,
         },
         {
           q: "Does tree-service insurance cover tree removal?",
-          a: "Yes, if the policy accepts removals. Our $1,271 per year claims-made quote covers removals with no height limit, and cranes and bucket trucks are fine. Describe climbing, rigging, crane use, storm-damaged trees and work near utilities. Compare the accepted operations, height terms and exclusions in the proposed policy before taking a job.",
+          a: "Yes, if the policy accepts removals. Our $1,371 per year claims-made quote covers removals with no height limit, and cranes and bucket trucks are fine. Describe climbing, rigging, crane use, storm-damaged trees and work near utilities. Compare the accepted operations, height terms and exclusions in the proposed policy before taking a job.",
         },
         {
           q: "Does tree removal insurance cost more than tree trimming insurance?",
-          a: `The work mix can change a quote, but our $1,271.18 claims-made general liability example was for a tree-service application, not a trimming-only price. Two separate tree services bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE} per year. To compare your cost, split annual receipts among trimming, removals, stump grinding and other work, then describe the heights, crew and equipment used for each.`,
+          a: `The work mix can change a quote, but our $1,371.18 claims-made general liability example was for a tree-service application, not a trimming-only price. Two separate tree services bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE} per year. To compare your cost, split annual receipts among trimming, removals, stump grinding and other work, then describe the heights, crew and equipment used for each.`,
         },
         {
           q: "Are storm cleanup, crane work and tall trees covered?",
@@ -1045,7 +1044,7 @@ export function buildContractorNational(t: Trade): PageContent {
         // "why so expensive" and "who is cheapest" are the uncovered buyer questions.
         {
           q: "How much is tree service insurance per month?",
-          a: `Our $1,271.18 per year claims-made general liability quote for a tree service at about $300K revenue is the equivalent of about $106 a month. The two tree services that bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE} per year are the equivalent of about $121 a month. These are annual premiums divided by 12, not installment amounts. Many carriers let you pay in installments; a financed plan can cost more in total than paying in full. Workers' comp, auto and equipment coverage are priced separately.`,
+          a: `Our $1,371.18 per year claims-made general liability quote for a tree service is the equivalent of about $114 a month. The two tree services that bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE} per year are the equivalent of about $121 a month. These are annual premiums divided by 12, not installment amounts. Many carriers let you pay in installments; a financed plan can cost more in total than paying in full. Workers' comp, auto and equipment coverage are priced separately.`,
         },
         {
           q: "How much liability insurance should a tree service have?",
@@ -1057,7 +1056,7 @@ export function buildContractorNational(t: Trade): PageContent {
         },
         {
           q: "Who offers the lowest insurance rates for a small tree trimming business?",
-          a: "No single carrier is cheapest for every crew, because each one prices removals, heights, payroll and claims differently. We compare several carriers that write tree work. The lowest real tree-service general liability price we have is a $1,271.18 per year claims-made quote on one tree-service application at about $300K revenue with one W-2 employee. Tree services have also bound at that price, but it is not a trimming-only rate or a benchmark for your crew. Ask for both claims-made and occurrence options and compare the accepted work and height terms, not just the premium.",
+          a: "No single carrier is cheapest for every crew, because each one prices removals, heights, payroll and claims differently. We compare several carriers that write tree work. Our most common real tree-service general liability quote since mid-November 2026 is $1,371.18 per year, claims-made. Tree services have also bound at that price, but it is not a trimming-only rate or a benchmark for your crew. Ask for both claims-made and occurrence options and compare the accepted work and height terms, not just the premium.",
         },
         {
           q: "Is stump grinding or land clearing included in a tree-service policy?",
@@ -1111,14 +1110,14 @@ export const TREE_FAMILY_LINKS: { slug: string; label: string }[] = [
 ];
 export const TREE_FAMILY_SLUGS = TREE_FAMILY_LINKS.map((l) => l.slug);
 
-const TREE_PRICE_SENTENCE = `A tree service at about $300K revenue with one W-2 employee received a $1,271.18/yr claims-made general liability quote with no height limit; cranes and bucket trucks are fine. Tree services have also bound claims-made general liability with us at $1,271.18/yr. Two other tree services each bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE}/yr.`;
+const TREE_PRICE_SENTENCE = `A tree service received a $1,371.18/yr claims-made general liability quote with no height limit, our most common tree-service quote since mid-November 2026; cranes and bucket trucks are fine. Tree services have also bound claims-made general liability with us at $1,371.18/yr. Two other tree services each bound claims-made general liability at ${TREE_BOUND_GL_COMPARABLE}/yr.`;
 
 function treePriceExamples(work: string): NonNullable<PageContent["priceExamples"]> {
   return {
     heading: "Real tree-service GL prices: a quote and paid policies",
     table: false,
     items: [
-      { business: "Tree service, about $300K revenue, one W-2 employee", price: "$1,271.18/yr, claims-made quote", sentence: "One tree service at about $300K revenue with one W-2 employee received a $1,271.18/year claims-made general liability quote. No height limit; cranes and bucket trucks are fine. Tree services have also bound claims-made general liability with us at $1,271.18/year." },
+      { business: "Tree service, claims-made general liability", price: "$1,371.18/yr, claims-made quote", sentence: "A tree service received a $1,371.18/year claims-made general liability quote, our most common tree-service quote since mid-November 2026. No height limit; cranes and bucket trucks are fine. Tree services have also bound claims-made general liability with us at $1,371.18/year." },
       { business: "Two separate tree-service businesses", price: `${TREE_BOUND_GL_COMPARABLE}/yr each, claims-made policies`, sentence: `Two other tree services each bound claims-made general liability with us at ${TREE_BOUND_GL_COMPARABLE}/year. These were customer-paid policies.` },
     ],
     note: `These are tree-service cases, not an average or a rate for ${work}. Your price depends on the work mix, heights, crew, equipment, state and claims. Compare accepted work, limits and policy form alongside premium.`,
@@ -1140,7 +1139,7 @@ const TREE_VARIANTS: Record<string, TreeVariant> = {
   "tree-removal": {
     work: "tree removal",
     title: "Tree Removal Insurance Cost: Real Tree Service Quotes",
-    metaDescription: "Tree removal insurance: a real $1,271 claims-made GL quote, no height limit, cranes and bucket trucks fine. What removals, cranes and storm work change, and what to send for a quote.",
+    metaDescription: "Tree removal insurance: a real $1,371 claims-made GL quote, no height limit, cranes and bucket trucks fine. What removals, cranes and storm work change, and what to send for a quote.",
     heroH1: "Tree Removal Insurance: Cost and What Removals Change",
     heroSub: "See real tree-service general liability prices, then tell us about your removals, heights and equipment so we can compare policies that accept the work.",
     lead: "Removals are where tree-service policies differ most. A carrier may price or restrict take-downs, climbing removals, crane-assisted jobs, storm-damaged trees and work near power lines differently from trimming, so describe them before comparing prices.",
@@ -1180,7 +1179,7 @@ const TREE_VARIANTS: Record<string, TreeVariant> = {
   "tree-trimming": {
     work: "tree trimming",
     title: "Tree Trimming Insurance Cost: Real Tree Service Quotes",
-    metaDescription: "Tree trimming insurance: a real $1,271 claims-made GL quote, no height limit, cranes and bucket trucks fine. What trimming vs removals changes, and what to send for your own quote.",
+    metaDescription: "Tree trimming insurance: a real $1,371 claims-made GL quote, no height limit, cranes and bucket trucks fine. What trimming vs removals changes, and what to send for your own quote.",
     heroH1: "Tree Trimming Insurance: Cost and What Moves the Price",
     heroSub: "See real tree-service general liability prices, then tell us how much of your work is trimming versus removals to get quotes that match it.",
     lead: "If most of your receipts come from pruning and trimming, say so with numbers. The split between trimming, removals and stump grinding, your working heights and whether you climb or use a bucket truck are the facts a carrier needs to rate the work correctly.",
@@ -1271,7 +1270,7 @@ function arboristPage(content: PageContent): PageContent {
   return {
     ...content,
     title: "Arborist Insurance Cost: Real Tree Service Quotes",
-    metaDescription: "Arborist insurance cost: a real $1,271 claims-made GL quote, no height limit, cranes and bucket trucks fine. Plus what pruning, climbing, crane and tree-health work change in a quote.",
+    metaDescription: "Arborist insurance cost: a real $1,371 claims-made GL quote, no height limit, cranes and bucket trucks fine. Plus what pruning, climbing, crane and tree-health work change in a quote.",
     heroH1: "Arborist Insurance Cost",
     heroSub: "See real tree-service general liability prices, then prepare the pruning, climbing, crane and tree-health details a licensed agent needs to quote you.",
     costNarrative: [

@@ -9,10 +9,10 @@ import type { StateGuide } from "./data";
 
 const CHECKED_ON = "2026-12-08";
 
-// N = count of QC-verified $1,271.18 claims-made tree GL quotes in the state (read-only CRM, 2026-12-08).
-// These are separate applications from the national ~$300K example in contractors.ts; same premium.
-const priceBody = (state: string, quotes: number, boundLine: string) => [
-  `The lowest tree-service general liability price we have seen in ${state} is $1,271.18 per year for claims-made coverage with $1 million each claim and $2 million aggregate limits. We have ${quotes} real ${state} quotes at that price, on tree-service applications with about $150,000 to $200,000 of yearly gross receipts and no subcontractors. That is our lowest real price, not a ${state} average or rate. ${boundLine}`,
+// Kevin 2026-12-16: tree GL price is $1,371/yr ($1,371.18, the most common tree claims-made quote since the Nov 16, 2026
+// price step; it replaced $1,271.18). Quote wording; bound lines below name only binds recorded in the CRM.
+const priceBody = (state: string, boundLine: string) => [
+  `Our current claims-made tree-service general liability quote is $1,371.18 per year with $1 million each claim and $2 million aggregate limits, the most common tree quote in our book since mid-November 2026. It is a real price, not a ${state} average or rate.${boundLine ? ` ${boundLine}` : ""}`,
   `The lowest occurrence-form quote we have in ${state} is $1,706.85 per year. Removals, climbing heights, crane use, payroll and claims history can all raise the price.`,
 ];
 
@@ -68,11 +68,10 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
         ],
       },
       {
-        title: "Lowest real Georgia price",
+        title: "Real Georgia tree-service price",
         body: priceBody(
           "Georgia",
-          20,
-          "None of those quotes has been bound. Georgia tree services have bound claims-made general liability with us at $1,371.18 per year, in November and December 2026.",
+          "Georgia tree services have bound claims-made general liability with us at $1,371.18 per year, in November and December 2026.",
         ),
       },
     ],
@@ -132,8 +131,8 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
         ],
       },
       {
-        title: "Lowest real Illinois price",
-        body: priceBody("Illinois", 8, "None of those quotes has been bound yet."),
+        title: "Real Illinois tree-service price",
+        body: priceBody("Illinois", ""),
       },
     ],
   },
@@ -196,8 +195,8 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
         ],
       },
       {
-        title: "Lowest real Pennsylvania price",
-        body: priceBody("Pennsylvania", 20, "None of those quotes has been bound yet."),
+        title: "Real Pennsylvania tree-service price",
+        body: priceBody("Pennsylvania", ""),
       },
     ],
   },
@@ -256,8 +255,8 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
         ],
       },
       {
-        title: "Lowest real Wisconsin price",
-        body: priceBody("Wisconsin", 7, "None of those quotes has been bound yet."),
+        title: "Real Wisconsin tree-service price",
+        body: priceBody("Wisconsin", ""),
       },
     ],
   },
@@ -316,11 +315,10 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
         ],
       },
       {
-        title: "Lowest real New Jersey price",
+        title: "Real New Jersey tree-service price",
         body: priceBody(
           "New Jersey",
-          9,
-          "None of those quotes has been bound. A New Jersey tree service bound claims-made general liability with us at $1,371.18 per year in December 2026, which meets the Board's $1 million minimum.",
+          "A New Jersey tree service bound claims-made general liability with us at $1,371.18 per year in December 2026, which meets the Board's $1 million minimum.",
         ),
       },
     ],
@@ -375,11 +373,10 @@ export const TREE_STATE_GUIDES: Record<string, StateGuide> = {
         ],
       },
       {
-        title: "Lowest real Colorado price",
+        title: "Real Colorado tree-service price",
         body: priceBody(
           "Colorado",
-          8,
-          "One of those Colorado quotes was bound in November 2026, for a tree service with no employees on $200,000 of receipts. Its limits meet the Colorado Springs $1 million and $2 million minimums.",
+          "A Colorado tree service with no employees on $200,000 of receipts bound claims-made general liability with us in November 2026. Its limits meet the Colorado Springs $1 million and $2 million minimums.",
         ),
       },
     ],

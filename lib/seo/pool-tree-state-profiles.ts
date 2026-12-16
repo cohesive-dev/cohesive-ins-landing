@@ -263,7 +263,7 @@ export const POOL_TREE_STATE_PROFILES: Record<string, Profile> = {
   "tree-service/georgia": {
     "name": "Tree Service & Tree Removal",
     "state": "Georgia",
-    "reviewedOn": "2026-11-12",
+    "reviewedOn": "2026-12-16",
     "intro": "Georgia arborist and tree-removal businesses should identify climbing, crane-assisted removals, stump grinding and storm work. State both tree height and working height, and identify jobs beside buildings or power lines.",
     "pricing": "Prepare receipts, payroll, subcontractor costs, loss history and the percentage of pruning, removals, stump work and storm cleanup. Quotes should use the same heights and methods. A lower premium with a height or removal restriction may not fit the jobs you actually take.",
     "facts": [
@@ -309,8 +309,8 @@ export const POOL_TREE_STATE_PROFILES: Record<string, Profile> = {
     ],
     "faqs": [
       {
-        "q": "Is the $1,271.18 tree-service quote a Georgia rate?",
-        "a": "No. It is a real claims-made general liability quote for one tree service at about $300K revenue, with one W-2 employee and no subcontractors. It was not a bound policy or a Georgia average. Your quote depends on removals, height, equipment, utility work, crew, location and the policy terms. Send those details for review before comparing prices."
+        "q": "Is the $1,371.18 tree-service quote a Georgia rate?",
+        "a": "No. It is a real claims-made general liability quote, our most common for tree services since mid-November 2026. It is not a Georgia average. Your quote depends on removals, height, equipment, utility work, crew, location and the policy terms. Send those details for review before comparing prices."
       },
       {
         "q": "Does tree-service insurance include tree removal?",
