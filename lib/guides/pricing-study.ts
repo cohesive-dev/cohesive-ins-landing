@@ -1,6 +1,6 @@
 import type { RestaurantGuide } from "./restaurant";
 
-// 2026 GL pricing study (Kevin 2026-11-19 approved the figures). Source: Cohesive's own quotes, Sep 25 - Nov 19,
+// 2026 GL pricing study (Kevin 2026-11-19 approved the figures; tree and roofing updated to Kevin's 2026-12-16 figures). Source: Cohesive's own quotes, Sep 25 - Nov 19,
 // 2026, rated by the carrier as roofing or tree work; cheapest quote per business, carrier and policy form;
 // $1M per occurrence / $2M aggregate. Aggregate only - no client or carrier names. Outside placements link
 // to these slugs, so keep them stable. The roofing and tree service guides 301 to /insurance/roofer and

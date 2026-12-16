@@ -12,7 +12,7 @@ const CHECKED_ON = "2026-12-08";
 // Kevin 2026-12-16: tree GL price is $1,371/yr ($1,371.18, the most common tree claims-made quote since the Nov 16, 2026
 // price step; it replaced $1,271.18). Quote wording; bound lines below name only binds recorded in the CRM.
 const priceBody = (state: string, boundLine: string) => [
-  `Our current claims-made tree-service general liability quote is $1,371.18 per year with $1 million each claim and $2 million aggregate limits, the most common tree quote in our book since mid-November 2026. It is a real price, not a ${state} average or rate.${boundLine ? ` ${boundLine}` : ""}`,
+  `Our current claims-made tree-service general liability quote is $1,371.18 per year with $1 million each claim and $2 million aggregate limits, the most common tree quote in our book since mid-November 2026. It is a real price, not an average or rate for ${state}.${boundLine ? ` ${boundLine}` : ""}`,
   `The lowest occurrence-form quote we have in ${state} is $1,706.85 per year. Removals, climbing heights, crane use, payroll and claims history can all raise the price.`,
 ];
 
