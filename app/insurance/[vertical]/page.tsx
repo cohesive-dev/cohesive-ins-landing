@@ -51,7 +51,7 @@ function restaurantTypeNationalLinks() {
   }));
 }
 
-// National pages: /insurance/{restaurant|bar|food-truck|...} (food verticals)
+// National pages: /insurance/{restaurant|food-truck|...} (food verticals; bar is a restaurant type)
 // and /insurance/{electrician|plumber|roofer|...} (58 contractor trades).
 // Restaurant/bar/trades also act as hubs linking their state pages.
 
@@ -90,7 +90,6 @@ export async function generateMetadata({
     description: content.metaDescription,
     // English pages paired with a Spanish page carry the reciprocal hreflang in their own <head> (2026-10-24).
     alternates: { canonical: `/insurance/${vertical}`, ...(englishLanguages(`/insurance/${vertical}`) ? { languages: englishLanguages(`/insurance/${vertical}`) } : {}) },
-    ...(vertical === "bar" ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -106,11 +105,11 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         eyebrow={restaurantType.name}
         source={`seo-${restaurantType.slug}-national`}
         areaServed="United States"
-        formMode="restaurant"
+        formMode={restaurantType.slug === "bar" ? "bar" : "restaurant"}
         restaurantPageType={{ slug: restaurantType.slug, noun: restaurantType.noun }}
         costHeading={`How ${withArticle(restaurantType.noun)} quote is built`}
         coverageHeading={`Coverage questions for ${withArticle(restaurantType.noun)}`}
-        stateFactsHeading="Prepare a more specific restaurant submission"
+        stateFactsHeading={`Prepare a more specific ${restaurantType.slug === "bar" ? "bar" : "restaurant"} submission`}
         resourceScopeLabel="Coverage resources checked"
         stateLinksHeading={`${restaurantType.name} insurance by state`}
         stateLinks={restaurantTypeStateLinks(restaurantType)}
@@ -180,7 +179,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       eyebrow={vertical.name}
       source={`seo-${vertical.slug}-national`}
       areaServed="United States"
-      formMode={vertical.slug === "bar" ? "bar" : "restaurant"}
+      formMode="restaurant"
       restaurantPageType={{ slug: vertical.slug, noun: vertical.noun }}
       costHeading={`What ${vertical.noun} insurance costs`}
       coverageHeading={`The coverage a ${vertical.noun} needs`}

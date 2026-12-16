@@ -39,7 +39,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
     if (!content) notFound();
     return <SeoPage content={content} eyebrow={`${rType.name} · ${rCity.name}, ${rCity.stateName}`}
       source={`seo-${rType.slug}-${rCity.stateSlug}-${rCity.slug}`} areaServed={`${rCity.name}, ${rCity.stateName}`}
-      formMode="restaurant" restaurantPageType={{ slug: rType.slug, noun: rType.noun }}
+      formMode={rType.slug === "bar" ? "bar" : "restaurant"} restaurantPageType={{ slug: rType.slug, noun: rType.noun }}
       costHeading={`What ${rType.noun} insurance costs in ${rCity.name}`}
       coverageHeading={`The coverage ${withArticle(rCity.name)} ${rType.noun} needs`}
       stateFactsHeading={`What to check in ${rCity.name}`}

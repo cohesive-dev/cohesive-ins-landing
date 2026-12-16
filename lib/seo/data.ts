@@ -5,8 +5,10 @@ import { withBoundPrices, RESTAURANT_FLOOR, conceptBind, usd } from "./restauran
 // Structure: 26 state profiles (real per-state facts: dram shop law,
 // WC threshold, wind, market notes) + per-vertical builders that compose full
 // page content from them. Pages exist for:
-//   /insurance/restaurant/[state] and /insurance/bar/[state]  (24 each)
-//   /insurance/[vertical]                                     (5 national pages)
+//   /insurance/restaurant/[state]                             (26)
+//   /insurance/[vertical]                                     (4 national pages)
+// Bar pages (/insurance/bar, its state and city pages) are a restaurant type since 2026-12-16:
+// restaurant-types.ts row "bar", content in bar-content.ts.
 // Cuisine and operating-model pages live in restaurant-types.ts. They use
 // materially different underwriting content instead of keyword-only aliases.
 //
@@ -24,14 +26,13 @@ export type Vertical = {
 
 export const VERTICALS: Vertical[] = [
   { slug: "restaurant", name: "Restaurant", noun: "restaurant" },
-  { slug: "bar", name: "Bar & Tavern", noun: "bar" },
   { slug: "food-truck", name: "Food Truck", noun: "food truck" },
   { slug: "catering", name: "Catering", noun: "catering business" },
   { slug: "bakery", name: "Bakery", noun: "bakery" },
 ];
 
 // Only these verticals fan out to per-state pages.
-export const STATE_VERTICALS = ["restaurant", "bar"];
+export const STATE_VERTICALS = ["restaurant"];
 
 export type Fact = { title: string; body: string; source?: { label: string; href: string } };
 
@@ -510,12 +511,6 @@ const RESTAURANT_RANGES = {
   high: { bop: "$220-$480/mo", gl: "$130-$230/mo", liquor: "~$75/mo and up" },
 };
 
-const BAR_RANGES = {
-  low: { bop: "$180-$350/mo", liquor: "$80-$130/mo" },
-  mid: { bop: "$220-$430/mo", liquor: "$100-$160/mo" },
-  high: { bop: "$280-$550/mo", liquor: "$130-$220/mo" },
-};
-
 // ---- shared content types --------------------------------------------------
 
 export type PageContent = {
@@ -707,139 +702,6 @@ export function buildRestaurantContent(s: StateProfile): PageContent {
   };
 }
 
-// ---- bar builder -----------------------------------------------------------
-
-export function buildBarContent(s: StateProfile): PageContent {
-  const b = BAR_RANGES[s.costBand];
-  // Bars only get the all-class count line - our food-carrier dollar figures
-  // are restaurant quotes and must not be presented as bar quotes.
-  const ownBook = ownBookLine(s, "bar", false);
-  const liquorLine =
-    s.dramShopType === "none"
-      ? `${s.name} is one of the few states without dram shop liability for serving adults, which keeps liquor pricing lower here than in most of the country.`
-      : s.dramShopType === "limited"
-        ? `${s.name}'s dram shop law is narrower than most states, which helps pricing, but liquor liability is still the core coverage for a bar.`
-        : `${s.name} has dram shop liability, so liquor liability is the coverage your bar actually lives on.`;
-
-  return {
-    title: `Bar Insurance in ${s.name} - Costs & Quotes`,
-    metaDescription: `What bar and tavern insurance costs in ${s.name}, including liquor liability, and how to get a quote. Licensed ${s.abbr} agency.`,
-    heroH1: `Bar & Tavern Insurance in ${s.name}`,
-    heroSub: `See what ${s.abbr} bars pay for coverage including liquor liability, and get your own quote in a few minutes. No spam, no obligation.`,
-    alsoCovers: `Also for taverns, pubs, breweries and brewpubs, wine bars, and lounges.`,
-    costNarrative: [
-      `Bars are among the most expensive food-and-beverage businesses to insure, and liquor liability is the reason. Nationally a bar businessowners policy averages about $276/mo, with liquor liability adding roughly $115/mo on top. ${liquorLine}`,
-      `The single biggest premium driver is your % of alcohol sales, followed by hours, entertainment, and security. A neighborhood tavern that closes at midnight and a late-night venue with live music are different risks to a carrier, even at the same revenue.${ownBook ? " " + ownBook : ""}`,
-    ],
-    costRows: [
-      {
-        coverage: "Businessowners policy (BOP) - GL + property",
-        range: b.bop,
-        note: "National bar median is about $276/mo. Hours, entertainment, and cooking set where you land.",
-      },
-      {
-        coverage: "Liquor liability",
-        range: b.liquor,
-        note: "National average is about $115/mo. Scales with alcohol sales and closing time.",
-      },
-      {
-        coverage: "Assault & battery coverage",
-        range: "Varies",
-        note: "Many carriers sublimit or exclude A&B for bars. Getting it included is worth more than a cheap premium.",
-      },
-      {
-        coverage: "Workers' compensation",
-        range: "Priced on payroll",
-        note:
-          s.slug === "texas"
-            ? "Voluntary in Texas, but most bars carry it."
-            : `Required ${s.wcWhen}. Quoted separately.`,
-      },
-    ],
-    priceDrivers: [
-      "Alcohol as a share of sales. Most standard carriers refer or decline above ~50-65%, which is why bars often need specialty markets",
-      "Closing time. Past midnight and past 2 a.m. are real pricing breakpoints",
-      "Live music, DJs, dancing, and security staff",
-      "Food service. A real kitchen usually helps your rate, because food revenue dilutes alcohol share",
-      "Assault & battery claims history",
-      "Square footage, occupancy, and building coverage",
-    ],
-    coverages: [
-      {
-        name: "Liquor liability",
-        desc: `The core bar coverage. ${liquorLine}`,
-      },
-      {
-        name: "General liability",
-        desc: "Slip-and-falls, patron injuries, damage to your rented space. Your lease requires $1M/$2M with your landlord as additional insured.",
-      },
-      {
-        name: "Assault & battery",
-        desc: "Fights are the most common serious bar claim, and many policies sublimit or exclude them. Ask specifically what your A&B limit is.",
-      },
-      {
-        name: "Commercial property / BPP",
-        desc: "Bar build-out, equipment, inventory, TVs and sound. Bundled with GL in a BOP.",
-      },
-      {
-        name: "Workers' compensation",
-        desc: wcFaqSentence(s) + " Priced on payroll.",
-      },
-    ],
-    stateFacts: [
-      s.liquorFact,
-      {
-        title:
-          s.slug === "texas"
-            ? "Workers' comp is voluntary in Texas"
-            : "When workers' comp kicks in",
-        body: wcFaqSentence(s),
-      },
-      ...(s.windFact ? [s.windFact] : []),
-      ...(s.marketFact ? [s.marketFact] : []),
-      {
-        title: "High alcohol share changes which carriers will quote",
-        body: "Standard carriers write restaurants and food-forward taverns. Once alcohol passes roughly half of sales, most standard markets step back and the quote comes from specialty or surplus lines carriers instead. That's normal for bars. It changes which market we use, not whether you can get covered.",
-      },
-    ],
-    faqs: [
-      {
-        q: `How much does bar insurance cost in ${s.name}?`,
-        a: `A bar businessowners policy in ${s.name} typically runs ${b.bop}, with liquor liability adding ${b.liquor}. Nationally bars average about $276/mo for the BOP plus $115/mo for liquor. Hours, entertainment, alcohol share, and claims history set where you land in the range.`,
-      },
-      {
-        q: `Is liquor liability required in ${s.name}?`,
-        a:
-          s.slug === "south-carolina"
-            ? "Yes, by law. South Carolina requires at least $1 million in liquor liability for businesses serving on-premises after 5 p.m. (SC Code 61-2-145)."
-            : s.slug === "illinois"
-              ? "Effectively yes. Illinois requires licensees to file proof of dram shop coverage to hold a liquor license."
-              : s.slug === "minnesota"
-                ? "Yes. Minnesota requires liquor liability insurance at statutory minimums as a condition of the license (Minn. Stat. 340A.409)."
-                : s.dramShopType === "none"
-                  ? `${s.name} doesn't require it by statute and doesn't impose dram shop liability for serving adults. Your lease or landlord usually requires it anyway, and serving minors is still uncovered exposure without it.`
-                  : `Not by statute in most cases, but your lease, your landlord, and any event contract will require it, and ${s.name}'s dram shop law means a bar without it is uninsured for its biggest risk.`,
-      },
-      {
-        q: "My alcohol sales are over 50%. Can I still get covered?",
-        a: "Yes. Above roughly half alcohol sales most standard carriers step back, so the quote comes from specialty or surplus lines markets that write bars every day. Expect a higher rate than a restaurant pays, and expect the application to ask about hours, security, and entertainment in more detail.",
-      },
-      {
-        q: "What is assault & battery coverage and do I need it?",
-        a: "It covers injury claims arising from fights, including claims that your staff over-served or under-secured the situation. It's the most common serious bar claim, and many policies quietly sublimit it to $25K-$100K or exclude it. Ask what your limit is before you bind, not after.",
-      },
-      {
-        q: "Does hiring security or TABC/server training help my rate?",
-        a: "Yes. Documented server training (and in Texas, TABC certification specifically) is both a legal defense and a pricing credit with many carriers. Trained staff, cameras, and a written incident log all read as a well-run bar to an underwriter.",
-      },
-      {
-        q: "How fast can I get covered and get a COI?",
-        a: `Food-forward ${s.abbr} taverns under about 35% alcohol can often quote same-day. True bars usually take a few business days because a specialty market reviews the application. Either way we issue the COI the day the policy binds.`,
-      },
-    ],
-  };
-}
-
 // ---- national (no-geo) pages -----------------------------------------------
 
 export const NATIONAL_CONTENT: Record<string, PageContent> = {
@@ -925,91 +787,6 @@ export const NATIONAL_CONTENT: Record<string, PageContent> = {
       {
         q: "How fast can I get covered and get a COI?",
         a: "For most restaurants under about 35% alcohol sales we can quote same-day, and issue a COI as soon as the policy binds. Often the same day your landlord asks for it.",
-      },
-    ],
-  },
-  bar: {
-    title: "Bar & Tavern Insurance - Costs & Quotes",
-    metaDescription:
-      "What bar insurance costs, including liquor liability and assault & battery coverage, and how to get a quote. State-specific guidance for 26 states.",
-    heroH1: "Bar & Tavern Insurance",
-    heroSub:
-      "See what bars pay for coverage including liquor liability, and get your own quote in a few minutes. No spam, no obligation.",
-    alsoCovers:
-      "Also for taverns, pubs, breweries and brewpubs, wine bars, and lounges.",
-    costNarrative: [
-      "Bars are among the most expensive food-and-beverage businesses to insure, and liquor liability is the reason. Nationally a bar businessowners policy averages about $276/mo, with liquor liability adding roughly $115/mo on top.",
-      "The single biggest premium driver is your % of alcohol sales, followed by hours, entertainment, and security. Your state matters too: a few states impose no dram shop liability at all, while Illinois, Minnesota, and South Carolina require liquor coverage just to hold a license.",
-    ],
-    costRows: [
-      {
-        coverage: "Businessowners policy (BOP) - GL + property",
-        range: "$180-$550/mo",
-        note: "National bar median is about $276/mo. Hours, entertainment, and cooking set where you land.",
-      },
-      {
-        coverage: "Liquor liability",
-        range: "$80-$220/mo",
-        note: "National average is about $115/mo. Scales with alcohol share, closing time, and your state's dram shop law.",
-      },
-      {
-        coverage: "Assault & battery coverage",
-        range: "Varies",
-        note: "Many carriers sublimit or exclude A&B for bars. Getting it included is worth more than a cheap premium.",
-      },
-      {
-        coverage: "Workers' compensation",
-        range: "Priced on payroll",
-        note: "Required in most states once you have employees.",
-      },
-    ],
-    priceDrivers: [
-      "Alcohol as a share of sales. Most standard carriers refer or decline above ~50-65%, which is why bars often need specialty markets",
-      "Closing time. Past midnight and past 2 a.m. are real pricing breakpoints",
-      "Live music, DJs, dancing, and security staff",
-      "Food service. A real kitchen usually helps your rate",
-      "Assault & battery claims history",
-      "Your state's dram shop law and any statutory liquor insurance requirement",
-    ],
-    coverages: [
-      {
-        name: "Liquor liability",
-        desc: "The core bar coverage. Covers claims arising from serving alcohol, which general liability excludes.",
-      },
-      {
-        name: "General liability",
-        desc: "Slip-and-falls, patron injuries, damage to your rented space. Your lease requires $1M/$2M with your landlord as additional insured.",
-      },
-      {
-        name: "Assault & battery",
-        desc: "Fights are the most common serious bar claim, and many policies sublimit or exclude them. Ask specifically what your A&B limit is.",
-      },
-      {
-        name: "Commercial property / BPP",
-        desc: "Bar build-out, equipment, inventory, TVs and sound. Bundled with GL in a BOP.",
-      },
-      {
-        name: "Workers' compensation",
-        desc: "Required in most states once you have employees. Priced on payroll.",
-      },
-    ],
-    stateFacts: [],
-    faqs: [
-      {
-        q: "How much does bar insurance cost?",
-        a: "Nationally a bar BOP averages about $276/mo with liquor liability adding roughly $115/mo. Hours, entertainment, alcohol share, state law, and claims history set where you land. A food-forward neighborhood tavern can come in well under those averages; a late-night venue with live music comes in above them.",
-      },
-      {
-        q: "Is liquor liability legally required?",
-        a: "In a few states, yes: Illinois requires proof of dram shop coverage to hold a license, Minnesota requires liquor liability at statutory minimums, and South Carolina requires $1M for on-premises service after 5 p.m. Everywhere else it's your lease and your dram shop exposure that make it non-optional in practice.",
-      },
-      {
-        q: "My alcohol sales are over 50%. Can I still get covered?",
-        a: "Yes. Above roughly half alcohol sales most standard carriers step back, so the quote comes from specialty or surplus lines markets that write bars every day. Expect a higher rate than a restaurant pays, and a more detailed application.",
-      },
-      {
-        q: "What is assault & battery coverage and do I need it?",
-        a: "It covers injury claims arising from fights. It's the most common serious bar claim, and many policies quietly sublimit it to $25K-$100K or exclude it. Ask what your limit is before you bind, not after.",
       },
     ],
   },
@@ -1335,12 +1112,11 @@ export function getStateContent(
     const content = withBoundPrices(buildRestaurantContent(s), "restaurant", "Restaurant", "restaurant", s.name);
     return s.slug === "new-york" ? newYorkRestaurant(content) : content;
   }
-  if (vertical === "bar") return buildBarContent(s);
   return undefined;
 }
 
-// Food verticals that carry our real bound restaurant prices (Kevin 2026-09-26). Bar stays out:
-// its pages are noindexed pending the bar SEO decision, and its floor is a separate bind.
+// Food verticals that carry our real bound restaurant prices (Kevin 2026-09-26). Bar is a restaurant
+// type with its own bound bar prices (bar-content.ts), never these restaurant ones.
 const PRICED_FOOD: Record<string, [string, string]> = {
   restaurant: ["Restaurant", "restaurant"],
   bakery: ["Bakery", "bakery"],

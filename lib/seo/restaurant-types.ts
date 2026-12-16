@@ -7,6 +7,7 @@ import { typeDetail } from "./restaurant-type-details";
 import { extraLiquorFact, extraWcFact, stateQuoteFact, stateQuoteRow, stateQuote } from "./restaurant-states";
 import { type RestaurantCity, restaurantCitiesIn, RESTAURANT_CITIES, withArticle } from "./restaurant-cities";
 import { STATE_CODES } from "@/lib/licenses";
+import { BAR_ALSO_COVERS, buildBarCity, buildBarNational, buildBarState } from "./bar-content";
 
 export const RESTAURANT_TYPES_UPDATED = "2026-09-26";
 
@@ -500,6 +501,23 @@ export const RESTAURANT_TYPES: RestaurantType[] = [
     faq: { q: "Does a home-based bakery need business insurance?", a: "Yes. A homeowners policy typically excludes business activity, so a home bakery needs its own general liability, including products." },
     stateOnly: true,
   },
+  // Bar (Kevin 2026-12-16): alcohol is most of the sales, so liquor liability, fights, security and late
+  // hours drive the quote. Its pages are built by bar-content.ts with bar binds only, never restaurant prices.
+  {
+    slug: "bar",
+    name: "Bar",
+    noun: "bar",
+    alsoCovers: BAR_ALSO_COVERS,
+    operations: "alcohol and food sales, hours, capacity, security and ID checks, server training, live music, DJs, dancing, pool tables and games, and any cigar smoking on site",
+    property: "Build-out, coolers, draft systems, TVs and sound, and liquor stock should be valued separately.",
+    driversExtra: ["Alcohol share of sales", "Closing time, security, and ID checks", "Entertainment, dancing, and assault and battery coverage"],
+    coverageFocus: [
+      { name: "Liquor liability", desc: "The core coverage for a bar, bought separately from general liability." },
+      { name: "Assault and battery", desc: "Many bar policies exclude fights or cap them at a low limit. Ask whether it is included." },
+    ],
+    faq: { q: "Is liquor liability separate from general liability?", a: "Usually. Most general liability policies exclude claims from serving alcohol, so a bar buys liquor liability as its own coverage." },
+    alcoholCommon: true,
+  },
   {
     slug: "new-restaurant",
     name: "New Restaurant",
@@ -672,6 +690,7 @@ const titleName = (type: RestaurantType) => TITLE_NAMES[type.slug] ?? type.name;
 const capFirst = (s: string) => `${s[0].toUpperCase()}${s.slice(1)}`;
 
 export function buildRestaurantTypeNational(type: RestaurantType): PageContent {
+  if (type.slug === "bar") return buildBarNational();
   return {
     // The page type's own approved price (2026-10-12), never another type's or another state's.
     title: restaurantTitle(type.slug, [`${type.name} Insurance`, `${titleName(type)} Insurance`]),
@@ -701,6 +720,7 @@ function workersCompFact(stateSlug: string): Fact | undefined {
 }
 
 export function buildRestaurantTypeState(type: RestaurantType, state: RestaurantTypeState): PageContent {
+  if (type.slug === "bar") return buildBarState(state);
   const base = buildRestaurantTypeNational(type);
   const stateProfile = getState(state.slug);
   const wcFact = workersCompFact(state.slug);
@@ -829,6 +849,7 @@ function focusedCityConceptFacts(type: RestaurantType, city: RestaurantCity): Fa
 export function buildRestaurantTypeCity(type: RestaurantType, city: RestaurantCity): PageContent | undefined {
   const state = getRestaurantTypeState(city.stateSlug);
   if (!state) return undefined;
+  if (type.slug === "bar") return buildBarCity(state, city);
   const base = buildRestaurantTypeState(type, state);
   const abbr = STATE_CODES[state.name] ?? "";
   const focusedFacts = focusedCityConceptFacts(type, city);
