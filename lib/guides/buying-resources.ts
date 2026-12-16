@@ -174,7 +174,7 @@ export const BUYING_RESOURCES: RestaurantGuide[] = [
     "tradeLabel": "General contractor",
     "insurancePath": "/insurance/general-contractor",
     "quoteKind": "service",
-    "updatedAt": "2026-11-18",
+    "updatedAt": "2026-12-16",
     "nationalSlug": "contractor-quote-checklists",
     "sections": [
       {
@@ -207,9 +207,9 @@ export const BUYING_RESOURCES: RestaurantGuide[] = [
       },
       {
         "id": "tree-fees",
-        "title": "2. Tree work: $1,500 premium is not the complete payment estimate",
+        "title": "2. Tree work: the premium is not the complete payment estimate",
         "paragraphs": [
-          "A saved Blitz tree-business packet for a Virginia risk, with a proposed September 2026 policy period, showed $1,500 premium, $35.99 taxes and $75 other fees. The displayed pay-in-full estimate was $1,610.99 plus transaction fees. The packet used $25,000 payroll; a verified revenue figure is not established here.",
+          "A saved tree-business packet for a Virginia risk, with a proposed September 2026 policy period, listed $35.99 in taxes and $75 in other fees on top of the premium, and its pay-in-full estimate added transaction fees beyond that. The packet used $25,000 payroll; a verified revenue figure is not established here.",
           "The same packet’s forms schedule listed a work-height-above-60-feet exclusion and a separate tree-felling height limitation. A forms title is a reason to obtain and read the actual endorsement; it does not prove the felling rule’s detailed scope or override another restriction.",
           "The lesson is to compare total charges and the work the proposed policy accepts. A premium-only comparison could miss both the additional charges and a condition affecting the jobs a tree business takes."
         ],
@@ -229,7 +229,7 @@ export const BUYING_RESOURCES: RestaurantGuide[] = [
         "id": "tree-inputs",
         "title": "3. Tree work with subcontractors: two rating bases in one quote",
         "paragraphs": [
-          "An August 14, 2026 Crum & Forster Specialty proposal via Pathpoint for a different Virginia tree business displayed $20,000 payroll for the tree classification and $30,000 cost for subcontracted work. The schedule showed a $1,500 minimum class premium plus $286 for the subcontracted-work classification, producing $1,786 GL premium.",
+          "An August 14, 2026 proposal for a different Virginia tree business displayed $20,000 payroll for the tree classification and $30,000 cost for subcontracted work. The schedule added $286 for the subcontracted-work classification on top of a minimum premium for the tree classification.",
           "The quoted liability terms included $1,000,000 each occurrence, $2,000,000 general aggregate and a $1,000 per-claim deductible including loss-adjustment expense and defense costs. The proposal was subject to audit. Gross revenue was not established by this schedule.",
           "This is not a rate comparison against the previous tree business: the inputs and terms differ. It shows why subcontractor spending must stay visible even when a headline price is described as a tree-service minimum."
         ],

@@ -30,8 +30,8 @@ export const HUB_ANCHORS: Record<HubSlug, { cost: string; nationwide: string; hr
 };
 
 // Earlier study (Sep 25 to Nov 19, 2026), formerly /guides/{roofing,tree-service}-insurance-cost-2026-data.
+// Roofing's study median was retired 2026-12-16 (Kevin approved $1,795 and $1,895 as the roofing figures).
 const STUDY = {
-  roofer: { businesses: 271, otherCarrierMedian: 3274 },
   "tree-service": { businesses: 226, otherCarrierMedian: 1742 },
 } as const;
 
@@ -105,7 +105,6 @@ function roofHub(): TradeHub {
   const binds = bindStats("roof");
   const occBind = binds.find((x) => x.form === "occurrence");
   const states = hubStates("roofer", "roof");
-  const study = STUDY.roofer;
   const summary = `Roofing insurance costs from ${usd(q.before.occurrence)} a year (about ${monthly(q.before.occurrence)} a month) for $1M/$2M occurrence general liability that includes commercial roofing. Since November 16, 2026 the most common quote is ${usd(q.since.occurrence)} occurrence or ${usd(q.since.claimsMade)} claims-made, across ${n} roofing businesses we quoted ${WINDOW} (data updated ${longDate(PRICE_DATA_UPDATED)}). Price stays flat up to about $500K in revenue, then rises with revenue and subcontracting.`;
   return {
     slug: "roofer",
@@ -136,11 +135,11 @@ function roofHub(): TradeHub {
       },
       {
         q: "What is the average cost of roofing insurance?",
-        a: `For roofers under $250K in revenue the median general liability quote was ${usd(b[0].occMedian)} occurrence; from $250K to $500K it was ${usd(b[1].occMedian)}; from $500K to $1M ${usd(b[2].occMedian)}; from $1M to $2M ${usd(b[3].occMedian)}; and over $2M ${usd(b[4].occMedian)}.${occBind ? ` Roofers who bound occurrence general liability with us pay a median ${usd(occBind.median)} a year (${occBind.count} policies).` : ""} In our earlier study of ${study.businesses} roofers, other carriers' median quote for the same roofers was ${whole(study.otherCarrierMedian)}.`,
+        a: `For roofers under $250K in revenue the median general liability quote was ${usd(b[0].occMedian)} occurrence; from $250K to $500K it was ${usd(b[1].occMedian)}; from $500K to $1M ${usd(b[2].occMedian)}; from $1M to $2M ${usd(b[3].occMedian)}; and over $2M ${usd(b[4].occMedian)}.${occBind ? ` Roofers who bound occurrence general liability with us pay a median ${usd(occBind.median)} a year (${occBind.count} policies).` : ""}`,
       },
       {
         q: "What is the cheapest roofing insurance?",
-        a: `The lowest general liability price we quote roofers is ${usd(q.before.claimsMade)} a year for $1M/$2M claims-made, about ${monthly(q.before.claimsMade)} a month, and ${usd(q.before.occurrence)} for occurrence. Claims-made is cheaper but needs tail coverage if you stop renewing, and some general contractors require occurrence. No carrier is cheapest for every roofer, so we compare several on the same application.`,
+        a: `The lowest occurrence general liability price we quote roofers is ${usd(q.before.occurrence)} a year for $1M/$2M, about ${monthly(q.before.occurrence)} a month, covering residential and commercial roofing; the most common quote since November 16, 2026 is ${usd(q.since.occurrence)}. Claims-made can cost less but needs tail coverage if you stop renewing, and some general contractors require occurrence. No carrier is cheapest for every roofer, so we compare several on the same application.`,
       },
       {
         q: "How do I get roofing insurance quotes?",
@@ -163,15 +162,15 @@ function treeHub(): TradeHub {
   const cmBind = binds.find((x) => x.form === "claims-made");
   const states = hubStates("tree-service", "tree");
   const study = STUDY["tree-service"];
-  const summary = `Tree service insurance costs from ${usd(q.before.claimsMade)} a year (about ${monthly(q.before.claimsMade)} a month) for $1M/$2M claims-made general liability with no height limit, and cranes and bucket trucks are fine. Since November 16, 2026 the most common quote is ${usd(q.since.claimsMade)} claims-made or ${usd(q.since.occurrence)} occurrence, across ${n} tree services we quoted ${WINDOW} (data updated ${longDate(PRICE_DATA_UPDATED)}).${cmBind ? ` Tree services that bound claims-made with us pay a median ${usd(cmBind.median)} a year.` : ""}`;
+  const summary = `Tree service insurance costs ${usd(q.since.claimsMade)} a year (about ${monthly(q.since.claimsMade)} a month) for $1M/$2M claims-made general liability with no height limit, and cranes and bucket trucks are fine. That is the most common quote since November 16, 2026 (occurrence: ${usd(q.since.occurrence)}), across ${n} tree services we quoted ${WINDOW} (data updated ${longDate(PRICE_DATA_UPDATED)}).${cmBind ? ` Tree services that bound claims-made with us pay a median ${usd(cmBind.median)} a year.` : ""}`;
   return {
     slug: "tree-service",
     key: "tree",
     noun: "tree services",
-    title: `Tree Service Insurance Cost 2026: From ${whole(q.before.claimsMade)}/yr | Cohesive`,
-    metaDescription: `Tree service insurance cost in 2026: from ${usd(q.before.claimsMade)}/yr (about ${monthly(q.before.claimsMade)}/mo), no height limit, cranes and bucket trucks fine. Real quotes from ${n} tree services by state and revenue, arborist costs, fast quotes.`,
+    title: `Tree Service Insurance Cost 2026: ${whole(q.since.claimsMade)}/yr | Cohesive`,
+    metaDescription: `Tree service insurance cost in 2026: ${usd(q.since.claimsMade)}/yr (about ${monthly(q.since.claimsMade)}/mo), no height limit, cranes and bucket trucks fine. Real quotes from ${n} tree services by state and revenue, arborist costs, fast quotes.`,
     heroH1: "Tree Service Insurance Cost in 2026: Real Quotes by State and Revenue",
-    heroSub: `Tree services and arborists get $1M/$2M general liability from ${usd(q.before.claimsMade)} a year with no height limit; cranes and bucket trucks are fine. See what ${n} tree services were quoted, by state and by revenue, then get your own quote in minutes.`,
+    heroSub: `Tree services and arborists get $1M/$2M claims-made general liability quoted at ${usd(q.since.claimsMade)} a year with no height limit; cranes and bucket trucks are fine. See what ${n} tree services were quoted, by state and by revenue, then get your own quote in minutes.`,
     summary,
     states,
     bands: b,
@@ -180,7 +179,7 @@ function treeHub(): TradeHub {
     binds,
     coverages: [
       { name: "General liability: claims-made vs occurrence", desc: `Claims-made covers claims made while the policy is active and is the cheaper form for tree work (${usd(q.since.claimsMade)} vs ${usd(q.since.occurrence)} on our most common quote). Occurrence covers anything that happened during the policy year, even if the claim comes later, with no tail to buy when you stop renewing. Some property managers and general contractors require occurrence.` },
-      { name: "No height limit, cranes and bucket trucks", desc: `Our ${usd(q.before.claimsMade)} claims-made quote has no height limit, and cranes and bucket trucks are fine. Many tree policies restrict height or exclude crane work, so check the proposal for a height restriction, crane wording and work near power lines before you take a big removal.` },
+      { name: "No height limit, cranes and bucket trucks", desc: `Our ${usd(q.since.claimsMade)} claims-made quote has no height limit, and cranes and bucket trucks are fine. Many tree policies restrict height or exclude crane work, so check the proposal for a height restriction, crane wording and work near power lines before you take a big removal.` },
       { name: "Workers' comp", desc: "Required in most states once you have employees. Tree trimming and removal is a high-hazard class, so workers' comp is often the largest line for a crew. Send payroll by role (climbers, ground crew, office) so the quote uses the right class." },
       { name: "Commercial auto", desc: "Covers bucket trucks, chip trucks, pickups and the trailers they tow. A personal auto policy usually will not pay a claim that happens on the job." },
       { name: "Inland marine (equipment)", desc: "Covers chippers, stump grinders, saws and climbing gear against theft and damage on site or in transit. It is priced on what the equipment is worth, separate from general liability." },
@@ -189,23 +188,23 @@ function treeHub(): TradeHub {
     faqs: [
       {
         q: "How much does tree service insurance cost?",
-        a: `Tree service insurance costs from ${usd(q.before.claimsMade)} a year for $1M/$2M claims-made general liability, about ${monthly(q.before.claimsMade)} a month, with no height limit; cranes and bucket trucks are fine. Since November 16, 2026 the most common quote is ${usd(q.since.claimsMade)} claims-made or ${usd(q.since.occurrence)} occurrence. That is from ${n} tree services we quoted ${WINDOW}. Workers' comp, auto and equipment coverage are priced separately.`,
+        a: `Tree service insurance costs ${usd(q.since.claimsMade)} a year for $1M/$2M claims-made general liability, about ${monthly(q.since.claimsMade)} a month, with no height limit; cranes and bucket trucks are fine. That is the most common quote since November 16, 2026; occurrence is most commonly ${usd(q.since.occurrence)}. That is from ${n} tree services we quoted ${WINDOW}. Workers' comp, auto and equipment coverage are priced separately.`,
       },
       {
         q: "What is the average cost of tree service insurance?",
-        a: `For tree services under $250K in gross receipts the median claims-made general liability quote was ${usd(b[0].cmMedian)}; from $250K to $500K it was ${usd(b[1].cmMedian)}; and from $500K to $1M ${usd(b[2].cmMedian)}.${cmBind ? ` Tree services that bound claims-made with us pay a median ${usd(cmBind.median)} a year (${cmBind.count} policies).` : ""} In our earlier study of ${study.businesses} tree services, other carriers' median quote for the same businesses was ${whole(study.otherCarrierMedian)}.`,
+        a: `For tree services under $500K in gross receipts the most common claims-made general liability quote since November 16, 2026 is ${usd(q.since.claimsMade)}; from $500K to $1M the median was ${usd(b[2].cmMedian)}.${cmBind ? ` Tree services that bound claims-made with us pay a median ${usd(cmBind.median)} a year (${cmBind.count} policies).` : ""} In our earlier study of ${study.businesses} tree services, other carriers' median quote for the same businesses was ${whole(study.otherCarrierMedian)}.`,
       },
       {
         q: "How much does arborist insurance cost?",
-        a: `Arborists are rated as tree work, so the same prices apply: from ${usd(q.before.claimsMade)} a year for $1M/$2M claims-made general liability, with the most common quote ${usd(q.since.claimsMade)} since November 16, 2026. Consulting-only arborists who never climb or cut can need professional liability as well. Tell us how much of your work is consulting, pruning and removal.`,
+        a: `Arborists are rated as tree work, so the same prices apply: ${usd(q.since.claimsMade)} a year for $1M/$2M claims-made general liability, the most common quote since November 16, 2026. Consulting-only arborists who never climb or cut can need professional liability as well. Tell us how much of your work is consulting, pruning and removal.`,
       },
       {
         q: "How much is tree trimming insurance?",
-        a: `Tree trimming is quoted in the same tree-service class as removal, so trimming crews see the same prices: from ${usd(q.before.claimsMade)} a year claims-made, most commonly ${usd(q.since.claimsMade)}. Your share of removals, working heights, crane and utility work, crew and claims move the quote.`,
+        a: `Tree trimming is quoted in the same tree-service class as removal, so trimming crews see the same price: most commonly ${usd(q.since.claimsMade)} a year claims-made. Your share of removals, working heights, crane and utility work, crew and claims move the quote.`,
       },
       {
         q: "What is the cheapest tree service insurance?",
-        a: `The lowest general liability price we quote tree services is ${usd(q.before.claimsMade)} a year for $1M/$2M claims-made, with no height limit. Occurrence starts at ${usd(q.before.occurrence)}. No single carrier is cheapest for every crew, so we compare several that write tree work on the same application, and check height and crane terms, not just the premium.`,
+        a: `Our most common general liability quote for tree services is ${usd(q.since.claimsMade)} a year for $1M/$2M claims-made, with no height limit. No single carrier is cheapest for every crew, so we compare several that write tree work on the same application, and check height and crane terms, not just the premium.`,
       },
       {
         q: "How do I get tree service insurance quotes?",
@@ -213,7 +212,7 @@ function treeHub(): TradeHub {
       },
       {
         q: "Does tree service insurance cost more in some states?",
-        a: `For small tree services, no. The lowest quote was the same ${usd(q.before.claimsMade)} claims-made in every one of the ${states.length} states in the table on this page. Receipts, removal work and claims move the price far more than the state. Workers' comp rates do vary by state.`,
+        a: `For small tree services, no. The lowest claims-made quote was the same in every one of the ${states.length} states in the table on this page. Receipts, removal work and claims move the price far more than the state. Workers' comp rates do vary by state.`,
       },
     ],
     replaces: /^(How much (does|is) tree(-| )service insurance cost\??|How much does tree trimming insurance cost\??|Who offers the lowest insurance rates for a small tree trimming business\??)$/i,
@@ -240,8 +239,8 @@ export function withHub(content: PageContent, slug: string): PageContent {
     heroH1: hub.heroH1,
     heroSub: hub.heroSub,
     coverages: hub.coverages,
-    // The lead quote ($1,795.09 roofing occurrence, $1,271.18 tree claims-made) is also the median bound premium for
-    // that form in PRICE_BINDS (Oct 20 to Nov 25, 2026), so the hub never calls it "not a bound policy".
+    // The lead quote ($1,795.09 roofing occurrence, $1,371.18 tree claims-made since 2026-12-16) has also been bound in that
+    // form (PRICE_BINDS, Oct 20 to Nov 25, 2026; tree $1,371.18 also bound in Dec), so the hub never calls it "not a bound policy".
     costRows: content.costRows.map((r) => ({ ...r, note: r.note.replace("A quote, not a bound policy.", `${hub.noun[0].toUpperCase()}${hub.noun.slice(1)} have also bound ${slug === "roofer" ? "occurrence" : "claims-made"} general liability with us at this price.`) })),
     costDisclaimer: content.costDisclaimer?.replace("(a real quote, not a bound policy)", `(a real quote; ${hub.noun} have also bound at this price)`),
     faqs: [...hub.faqs, ...content.faqs.filter((f) => !hub.replaces.test(f.q.trim()) && !asked.has(f.q.toLowerCase()))],

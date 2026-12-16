@@ -39,10 +39,10 @@ export const TRADE_PRICES: Record<string, TradePrice> = {
   electrician: { usd: 500, kind: "quote", line: GL, business: "an electrical contractor in New Jersey" },
   plumber: { usd: 1117, kind: "bound", line: GL, business: "a plumbing contractor in Colorado" },
   painter: { usd: 378, kind: "quote", line: GL, business: "a solo painting contractor in Maryland" },
-  // QC-verified $1,271.18 claims-made quote q_ext_d83b2f23c3438dc84676, on a
-  // client-corrected $300K revenue / no subs / one W-2 basis (payroll was our disclosed assumption).
-  // Claims-made is material: never describe this starting quote as a bound or occurrence policy.
-  "tree-service": { usd: 1271, kind: "quote", line: "Claims-made general liability", business: "a tree service at about $300K revenue with one W-2 employee", asOf: "2026-11-08" },
+  // Kevin 2026-12-16 approved $1,371/yr. $1,371.18 is the most common tree claims-made GL quote since the Nov 16, 2026
+  // price step (COMMON_QUOTES in roof-tree-price-data.ts; it replaced $1,271.18, q_ext_d83b2f23c3438dc84676), and tree
+  // services bound it in Nov and Dec 2026. Labelled a quote. Claims-made is material: never call it an occurrence policy.
+  "tree-service": { usd: 1371, kind: "quote", line: "Claims-made general liability", business: "a tree service, no height limit", asOf: "2026-12-16" },
   pool: { usd: 916, kind: "bound", line: GL, business: "a pool contractor in Texas" },
   hvac: { usd: 885, kind: "bound", line: GL, business: "an HVAC contractor in Florida" },
   // Second release, 2026-10-02.
@@ -58,7 +58,9 @@ export const TRADE_PRICES: Record<string, TradePrice> = {
   // Kevin 2026-10-29 asked for the lowest roofing quote to lead. This claims-made indication
   // has the same application and client-reported basis as the $1,795 occurrence option below.
   // Kevin 2026-11-26: lead with the $1,795 occurrence quote (about $150/mo) and say it includes commercial roofing.
-  roofer: { usd: 1795, kind: "quote", line: "Occurrence general liability (residential and commercial roofing)", business: "a roofer at about $377K revenue with $133K subcontracted", asOf: "2026-11-26" },
+  // Kevin 2026-12-16 approved $1,795 and $1,895. $1,895.09 is the most common roofing occurrence quote since the
+  // Nov 16, 2026 price step (COMMON_QUOTES in roof-tree-price-data.ts), shown without a revenue basis.
+  roofer: { usd: 1795, kind: "quote", line: "Occurrence general liability (residential and commercial roofing)", business: "a roofer at about $377K revenue with $133K subcontracted", asOf: "2026-12-16" },
   // Kevin 2026-11-24 (more demolition/restoration leads; SEO quick wins approved). Read from the CRM 2026-11-24.
   // Demolition: QC-verified claims-made quote q_ext_3ce56f708292a90c5ecd (2026-10-23), carrier class printed
   // "Demo - Nonstructural 100%" on a $150K receipts / no employees / no subs basis we disclosed. Structural demolition
@@ -111,20 +113,20 @@ export type TradePriceExtras = {
   nationalFaqs: { q: string; a: string }[];
 };
 
-// Roofer figures updated 2026-10-29. Quotes say "came in at"; only the bound policy says "bound". No carrier names,
+// Roofer figures updated 2026-12-16. Quotes say "came in at"; only the bound policy says "bound". No carrier names,
 // no client names, and no state attached to a quote.
 export const TRADE_PRICE_EXTRAS: Record<string, TradePriceExtras> = {
   roofer: {
-    answer: "A roofer at about $377K revenue, $133K subcontracted and no W-2 employees received a $1,795/yr occurrence general liability quote, about $150 a month, covering residential and commercial roofing plus gutter, siding and decking work. The same application also produced a $1,359/yr claims-made option. " +
-      "These are real quotes, not bound policies, averages or state-specific rates. Claims-made and occurrence terms differ, so compare the policy forms and your contract requirements before choosing.",
+    answer: "A roofer at about $377K revenue, $133K subcontracted and no W-2 employees received a $1,795/yr occurrence general liability quote, about $150 a month, covering residential and commercial roofing plus gutter, siding and decking work. Since mid-November 2026 our most common roofing quote has been $1,895/yr for occurrence general liability. " +
+      "These are real quotes, not bound policies, averages or state-specific rates. Compare the policy terms and your contract requirements before choosing.",
     heroSub: "A roofer at about $377K revenue received a $1,795/yr occurrence general liability quote (about $150/mo), residential and commercial roofing included. Compare other real quotes, then tell us about your work.",
-    disclaimer: "Prices shown are real general liability quotes and one bound policy from our own book, each labelled. The $1,795 quote is occurrence and includes commercial roofing; the paired $1,359 quote is claims-made. " +
-      "They are not interchangeable or averages. Your premium depends on your work, revenue, subcontracting, payroll, location, limits and claims. These examples are not a quote or an offer of insurance.",
+    disclaimer: "Prices shown are real general liability quotes and one bound policy from our own book, each labelled. The $1,795 and $1,895 quotes are occurrence; the $1,795 quote includes commercial roofing. " +
+      "They are not averages. Your premium depends on your work, revenue, subcontracting, payroll, location, limits and claims. These examples are not a quote or an offer of insurance.",
     examples: {
       heading: "Real roofing insurance quotes by business size",
       items: [
         { business: "A roofer, residential and commercial roofing, $133K subcontracted, no W-2 employees", revenue: "About $377K", price: "$1,795/yr, occurrence quote", sentence: "A roofer at about $377K revenue, $133K subcontracted and no W-2 employees received a $1,795/yr (about $150/mo) occurrence general liability quote covering residential and commercial roofing." },
-        { business: "The same roofer and filed work", revenue: "About $377K", price: "$1,359/yr, claims-made quote", sentence: "The same roofer also received a $1,359/yr claims-made general liability quote on the same filed business figures." },
+        { business: "Our most common roofing quote since mid-November 2026", revenue: "Under about $500K", price: "$1,895/yr, occurrence quote", sentence: "Since mid-November 2026 roofers under about $500K revenue most often came in at $1,895/yr for occurrence general liability." },
         { business: "A Colorado residential contractor whose work includes roofing", price: "$1,795/yr, bound", sentence: "A Colorado residential contractor whose work includes roofing bound general liability with us at $1,795/yr, $1M/$2M occurrence." },
         { business: "A roofing company, $800K subcontracted", revenue: "About $1.3M", price: "$7,497/yr, quoted", sentence: "A roofing company at about $1.3M revenue, $800K subcontracted, came in at $7,497/yr." },
         // Kevin 2026-11-25 (big-account examples). CRM policy for this account, bound 2026-11-24, $5,273 premium
@@ -136,7 +138,7 @@ export const TRADE_PRICE_EXTRAS: Record<string, TradePriceExtras> = {
         { business: "A roofing company that was paying about $50K/yr elsewhere, $1.2M subcontracted", revenue: "About $4M", price: "$20,241/yr, bound", sentence: "A roofing company at about $4M revenue was paying about $50,000 a year for general liability with another carrier. It bound with us at $20,241/yr." },
         { business: "A roofing company", revenue: "About $4.5M", price: "$20,830/yr, quoted", sentence: "A roofing company at about $4.5M revenue came in at $20,830/yr." },
       ],
-      note: "Real prices from our own book, not averages. Rows marked bound are policies we wrote; the others are quotes. The $1,359 claims-made and $1,795 occurrence quotes for the $377K roofer came from the same application, but the policy forms differ. Your price moves with revenue, subcontracted work, payroll and the share of commercial work.",
+      note: "Real prices from our own book, not averages. Rows marked bound are policies we wrote; the others are quotes. The $1,795 quote is one roofer's application; $1,895 is our most common roofing occurrence quote since mid-November 2026. Your price moves with revenue, subcontracted work, payroll and the share of commercial work.",
     },
     nationalH1: "Roofer Insurance: What Roofers Actually Pay",
     nationalFaqs: [
@@ -154,15 +156,15 @@ export const TRADE_PRICE_EXTRAS: Record<string, TradePriceExtras> = {
       // Question research 2026-11-25 (GSC, Ads search terms, autocomplete).
       {
         q: "How much is roofing insurance per month?",
-        a: "Our $1,795 per year occurrence general liability quote for a roofer at about $377K revenue, residential and commercial roofing included, is about $150 a month; the same roofer's $1,359 claims-made option is about $113 a month. A $1.3M-revenue roofer bound $1M general liability at $5,273 per year in premium before fees, about $439 a month. These are annual figures divided by 12, not installment amounts. Many carriers let you pay in installments; a financed plan can cost more in total than paying in full.",
+        a: "Our $1,795 per year occurrence general liability quote for a roofer at about $377K revenue, residential and commercial roofing included, is about $150 a month; $1,895 per year, our most common roofing occurrence quote since mid-November 2026, is about $158 a month. A $1.3M-revenue roofer bound $1M general liability at $5,273 per year in premium before fees, about $439 a month. These are annual figures divided by 12, not installment amounts. Many carriers let you pay in installments; a financed plan can cost more in total than paying in full.",
       },
       {
         q: "Why is roofing insurance so expensive?",
-        a: "Roofing combines falls from height, water damage when a roof is open or leaks after the job, and fire risk from torch work. Revenue and subcontracted work drive most of the price: in our own book a roofer at about $377K revenue was quoted $1,359 per year, a $1.3M roofer bound at $5,273 in premium before fees, and a roofer at about $4M bound at $20,241 after paying about $50K a year elsewhere. Comparing several roofing carriers on accurate figures is the main way to lower it.",
+        a: "Roofing combines falls from height, water damage when a roof is open or leaks after the job, and fire risk from torch work. Revenue and subcontracted work drive most of the price: in our own book a roofer at about $377K revenue was quoted $1,795 per year, our most common roofing quote since mid-November 2026 is $1,895, a $1.3M roofer bound at $5,273 in premium before fees, and a roofer at about $4M bound at $20,241 after paying about $50K a year elsewhere. Comparing several roofing carriers on accurate figures is the main way to lower it.",
       },
       {
         q: "Who has the cheapest roofing insurance?",
-        a: "No single carrier is cheapest for every roofer, because each prices residential versus commercial work, heights, torch work and subcontractors differently. We compare several carriers that write roofing. Our best real roofing general liability price is a $1,795 per year occurrence quote (about $150 a month) covering residential and commercial roofing, for a roofer at about $377K revenue with $133K subcontracted. A $1,359 claims-made option was also offered. Compare and the open-roof and completed-operations terms alongside the premium.",
+        a: "No single carrier is cheapest for every roofer, because each prices residential versus commercial work, heights, torch work and subcontractors differently. We compare several carriers that write roofing. Our best real roofing general liability price is a $1,795 per year occurrence quote (about $150 a month) covering residential and commercial roofing, for a roofer at about $377K revenue with $133K subcontracted. Since mid-November 2026 our most common roofing quote is $1,895 per year, also occurrence. Compare the open-roof and completed-operations terms alongside the premium.",
       },
       {
         q: "What is on a roofing insurance supplemental application?",
@@ -175,7 +177,7 @@ export const TRADE_PRICE_EXTRAS: Record<string, TradePriceExtras> = {
       },
       {
         q: "How do 1099 subcontractors affect a roofer's insurance cost?",
-        a: "Report your own payroll and the amount paid to subcontractors separately. For the same roofer with about $377K revenue, $133K subcontracted and no W-2 employees, we received a $1,359/year claims-made general liability quote and a $1,795/year occurrence quote. That example does not set a rate for other crews. Tell us which roof work the subs perform, and have their insurance certificates and your subcontract agreements ready for review.",
+        a: "Report your own payroll and the amount paid to subcontractors separately. For a roofer with about $377K revenue, $133K subcontracted and no W-2 employees, we received a $1,795/year occurrence general liability quote; our most common roofing occurrence quote since mid-November 2026 is $1,895/year. Those examples do not set a rate for other crews. Tell us which roof work the subs perform, and have their insurance certificates and your subcontract agreements ready for review.",
       },
       {
         q: "Will a roofer's general liability policy cover a roof leak after the job?",
