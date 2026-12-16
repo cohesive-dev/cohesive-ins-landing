@@ -30,9 +30,12 @@ export const OUTCOME_PRIORITY_LINKS = [
 // footer renders this same list (`short` labels), so the surfaces cannot drift.
 // /insurance/roofer joined on 2026-10-22: the already-indexed roofer hub now answers "roofing insurance cost" with real
 // prices by revenue, so it is linked one hop from the homepage like the cost guides.
+// 2026-12-16: the price index leads (one citable table for ChatGPT/Bing answers), and restoration joins roof and tree.
 export const COST_GUIDE_LINKS = [
+  { href: "/guides/contractor-insurance-price-index-2026", label: "2026 contractor insurance price index: real prices by trade", short: "Contractor insurance price index 2026" },
   { href: "/insurance/roofer", label: "What roofing insurance costs: real prices by revenue", short: "Roofing insurance cost" },
-  { href: "/insurance/tree-service", label: "Tree service insurance: a real claims-made quote and work checklist", short: "Tree service insurance cost" },
+  { href: "/insurance/tree-service", label: "What tree service insurance costs: real prices by state", short: "Tree service insurance cost" },
+  { href: "/insurance/restoration", label: "What restoration contractor insurance costs: a real bound policy", short: "Restoration insurance cost" },
   { href: "/guides/contractor-insurance-real-quote-examples", label: "Real roofing, tree-service and cleaning quote documents", short: "Real contractor quote examples" },
   { href: "/insurance/fire-sprinkler", label: "Fire sprinkler installer insurance: a real installation quote", short: "Fire sprinkler insurance quote" },
   { href: "/insurance/pool", label: "Pool contractor insurance: a real bound price", short: "Pool contractor insurance cost" },

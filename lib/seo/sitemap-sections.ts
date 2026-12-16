@@ -12,6 +12,7 @@ import { priorityStateUpdated } from "@/lib/seo/priority-state-content";
 import { TRADES } from "@/lib/seo/contractors";
 import { GUIDE_UPDATED } from "@/lib/guides/restaurant";
 import { STARTUP_GUIDES } from "@/lib/guides/catalog";
+import { PRICE_INDEX_SLUG, PRICE_INDEX_UPDATED } from "@/lib/seo/price-index-2026";
 import {
   CONTRACTOR_STATE_SLUGS,
   contractorStateBuildable,
@@ -194,7 +195,7 @@ function buildSections(): Record<SitemapSection, Entry[]> {
     ),
   );
 
-  const guides = [{ slug: "", updatedAt: "2026-11-18" }, { slug: "roofing-and-tree-service-insurance-prices-2026", updatedAt: "2026-11-27" }, { slug: "cleaning-and-janitorial-insurance-prices-2026", updatedAt: "2026-12-08" }, { slug: "snow-removal-insurance-prices-2026", updatedAt: "2026-12-08" }, { slug: "general-contractor-and-remodeling-insurance-prices-2026", updatedAt: "2026-12-08" }, { slug: "restaurant-insurance-prices-2026", updatedAt: "2026-12-08" }, ...STARTUP_GUIDES].map((guide) => ({
+  const guides = [{ slug: "", updatedAt: "2026-11-18" }, { slug: "roofing-and-tree-service-insurance-prices-2026", updatedAt: "2026-11-27" }, { slug: "cleaning-and-janitorial-insurance-prices-2026", updatedAt: "2026-12-08" }, { slug: "snow-removal-insurance-prices-2026", updatedAt: "2026-12-08" }, { slug: "general-contractor-and-remodeling-insurance-prices-2026", updatedAt: "2026-12-08" }, { slug: "restaurant-insurance-prices-2026", updatedAt: "2026-12-08" }, { slug: PRICE_INDEX_SLUG, updatedAt: PRICE_INDEX_UPDATED }, ...STARTUP_GUIDES].map((guide) => ({
     url: `${BASE}/guides${guide.slug ? `/${guide.slug}` : ""}`,
     lastModified: guide.updatedAt ?? GUIDE_UPDATED,
     changeFrequency: "monthly" as const,

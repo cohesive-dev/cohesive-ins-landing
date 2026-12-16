@@ -41,6 +41,7 @@ export default function SnowPriceData() {
     methodology={<P>A business counts as snow removal when its quote included snow operations coverage and its name or class of work shows snow plowing, snow removal or landscaping with snow. Two markets quoted snow work in this period. Too few snow businesses have bound with us yet to publish a bound price, and too few were quoted for workers&apos; comp or commercial auto.</P>}
     quoteLinks={[{ href: "/insurance/snow-removal#quote", label: "Get a snow removal quote" }]}
     related={[
+      { href: "/guides/contractor-insurance-price-index-2026", label: "2026 contractor insurance price index: real prices by trade" },
       { href: "/insurance/snow-removal", label: "Snow removal insurance" },
       { href: "/insurance/landscaper", label: "Landscaper insurance" },
       { href: "/guides/contractor-insurance-cost-by-trade-2026", label: "Contractor insurance cost by trade" },

@@ -47,6 +47,7 @@ export default function GcPriceData() {
     methodology={<P>A business counts as a general contractor or remodeler when its class of work is general contractor, remodeling or renovation. Businesses whose main work is roofing or tree work are excluded; they have their own price data. Too few were quoted for a business owner&apos;s policy or commercial property to publish those lines.</P>}
     quoteLinks={[{ href: "/insurance/general-contractor#quote", label: "Get a general contractor quote" }, { href: "/insurance/remodeler#quote", label: "Get a remodeler quote" }]}
     related={[
+      { href: "/guides/contractor-insurance-price-index-2026", label: "2026 contractor insurance price index: real prices by trade" },
       { href: "/guides/general-contractor-insurance-cost-2026-data", label: "General contractor insurance cost: 2026 data by revenue" },
       { href: "/guides/contractor-insurance-cost-by-trade-2026", label: "Contractor insurance cost by trade" },
       { href: "/guides/workers-comp-insurance-for-remodelers", label: "Workers' comp for remodelers" },

@@ -58,6 +58,7 @@ export default function RestaurantPriceData() {
     methodology={<P>A business counts as a restaurant when its application or class of work is a restaurant, bar, cafe, bakery, caterer or similar food service. Bound figures cover policies with status bound in 2026 and are shown only for lines with at least three policies.</P>}
     quoteLinks={[{ href: "/restaurants-quote", label: "Get a restaurant quote" }]}
     related={[
+      { href: "/guides/contractor-insurance-price-index-2026", label: "2026 contractor insurance price index: real prices by trade" },
       { href: "/guides/restaurant-insurance-cost", label: "What restaurant insurance costs: real policies and quotes" },
       { href: "/guides/restaurant-workers-comp-insurance", label: "Restaurant workers' comp: what sets the price" },
       { href: "/guides/bakery-insurance-cost", label: "What bakery insurance costs" },
