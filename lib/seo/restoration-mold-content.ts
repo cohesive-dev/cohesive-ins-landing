@@ -239,6 +239,8 @@ export function restorationMoldLinks(slug: string, stateSlug?: string, stateName
     ...(stateSlug ? [{ label: `${otherName} in ${stateName}`, href: `/insurance/${other}/${stateSlug}` }] : []),
     { label: otherName, href: `/insurance/${other}` },
     ...(stateSlug ? [{ label: `${slug === "restoration" ? "Restoration" : "Mold remediation"} insurance nationally`, href: `/insurance/${slug}` }] : []),
+    // 12/18 sweep: the water and fire spokes had only family-page inbound links; state pages now point at them too.
+    ...RESTORATION_FAMILY_LINKS.filter((l) => l.slug === "water-damage-restoration" || l.slug === "fire-damage-restoration").map((l) => ({ label: l.label, href: `/insurance/${l.slug}` })),
   ];
   return { heading: "Restoration and mold remediation insurance", links };
 }
