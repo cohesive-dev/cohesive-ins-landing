@@ -12,7 +12,7 @@ import CommercialPropertyForm from "@/components/CommercialPropertyForm";
 import { SERVICE_INDUSTRIES } from "@/lib/guides/services";
 import type { PageContent } from "@/lib/seo/data";
 import { licenseLineForArea, PRIMARY_NPN } from "@/lib/licenses";
-import { organizationJsonLd, PHONE_DISPLAY, PHONE_E164, PRODUCER_PATH, ORG_NAME, ORG_ADDRESS, PRODUCER_NAME } from "@/lib/entity";
+import { organizationJsonLd, ORG_REF, PHONE_DISPLAY, PHONE_E164, PRODUCER_PATH, ORG_NAME, ORG_ADDRESS, PRODUCER_NAME } from "@/lib/entity";
 import { TRADE_PRICES_AS_OF, tradePrice, tradePriceRow } from "@/lib/seo/trade-prices";
 import { TREE_FAMILY_SLUGS } from "@/lib/seo/contractors";
 import { spanishLinkFor } from "@/lib/es/pages";
@@ -113,6 +113,25 @@ export default function SeoPage({
   const pricesAsOf = pagePrice && content.costRows.some((row) => row.coverage === tradePriceRow(pagePrice).coverage)
     ? pagePrice.asOf ?? TRADE_PRICES_AS_OF
     : undefined;
+  // Offer data (Kevin 2026-12-18): only where the visible cost table shows this exact trade price (trade-prices.ts),
+  // as the same number, labelled bound or quote. No visible row with the price, no Offer.
+  const offerText = pagePrice ? `$${pagePrice.usd.toLocaleString("en-US")}` : "";
+  const offerVisible = pagePrice && content.costRows.some((row) => row.range.split(offerText).slice(1).some((rest) => !/^[\d,.]*\d/.test(rest)));
+  const offerJsonLd = pagePrice && offerVisible ? {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: content.heroH1,
+    serviceType: pagePrice.line,
+    provider: ORG_REF,
+    areaServed,
+    offers: {
+      "@type": "Offer",
+      price: pagePrice.usd,
+      priceCurrency: "USD",
+      priceSpecification: { "@type": "UnitPriceSpecification", price: pagePrice.usd, priceCurrency: "USD", unitText: "YEAR" },
+      description: `${pagePrice.line}, ${pagePrice.kind === "bound" ? "a policy we bound" : "a real quote, not a bound policy"}: ${pagePrice.business}. Starting price; it moves with revenue and state.`,
+    },
+  } : undefined;
   const examples = content.priceExamples;
 
   const quoteCta = (
@@ -182,6 +201,12 @@ export default function SeoPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(agencyJsonLd) }}
       />
+      {offerJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(offerJsonLd) }}
+        />
+      )}
 
       <header className="border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">

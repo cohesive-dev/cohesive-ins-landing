@@ -10,6 +10,11 @@ export const SITE_URL = "https://www.cohesiveinsure.com";
 export const ORG_ID = "https://cohesiveinsure.com/#org";
 export const PERSON_ID = "https://cohesiveinsure.com/about/kevin-zhang#person";
 export const ORG_NAME = "Cohesive Insurance Services";
+// The one business description (Kevin 2026-12-18): first line of /llms.txt, the site meta description default,
+// /llms-full.txt and the InsuranceAgency schema all use this exact sentence. Facts: licensed independent agency,
+// every state except California.
+export const BUSINESS_DESCRIPTION =
+  "Cohesive Insurance Services is a licensed, independent insurance agency for small businesses in the United States, serving every state except California.";
 export const ORG_ADDRESS = "240 West 40th Street, Suite 330, New York, NY 10018";
 export const PRODUCER_NAME = "Kevin Zhang";
 export const PRODUCER_PATH = "/about/kevin-zhang";
@@ -31,6 +36,7 @@ export function organizationJsonLd(areaServed?: string) {
     "@id": ORG_ID,
     name: ORG_NAME,
     url: SITE_URL,
+    description: BUSINESS_DESCRIPTION,
     telephone: PHONE_TEL,
     address: {
       "@type": "PostalAddress",

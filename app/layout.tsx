@@ -8,6 +8,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Suspense } from 'react';
 import { WebsiteTraffic } from '@/components/WebsiteTraffic';
 import "./globals.css";
+import { BUSINESS_DESCRIPTION, organizationJsonLd } from "@/lib/entity";
 
 const META_PIXEL_ID = "831179966599677";
 const OPENAI_PIXEL_ID = "SKHn7sfbd6r9B9vB51uM1d";
@@ -28,20 +29,20 @@ export const metadata: Metadata = {
   // resolve to the live domain in the rendered <meta> tags instead of localhost.
   metadataBase: new URL("https://www.cohesiveinsure.com"),
   title: "Cohesive Insurance: Coverage for the Businesses That Keep America Running",
-  description: "Data-driven commercial insurance for contractors, trucking, manufacturing, and hospitality. A-rated carriers, fast quotes, plain-English guidance.",
+  description: BUSINESS_DESCRIPTION,
   // Default social/link-preview card. Per-vertical routes (e.g. /religious)
   // override this with their own openGraph block.
   openGraph: {
     type: "website",
     siteName: "Cohesive Insurance",
     title: "Cohesive Insurance: Coverage for the Businesses That Keep America Running",
-    description: "Data-driven commercial insurance. A-rated carriers, fast quotes, plain-English guidance.",
+    description: BUSINESS_DESCRIPTION,
     images: [{ url: "/og/default.png", width: 1200, height: 630, alt: "Cohesive Insurance" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Cohesive Insurance",
-    description: "Data-driven commercial insurance. A-rated carriers, fast quotes, plain-English guidance.",
+    description: BUSINESS_DESCRIPTION,
     images: ["/og/default.png"],
   },
 };
@@ -54,6 +55,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
+        {/* Sitewide InsuranceAgency node (Kevin 2026-12-18); pages that add areaServed repeat the same @id. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }} />
         {ENABLE_GTM && (
           <>
             <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
