@@ -20,6 +20,19 @@ const restaurantState = (state: string, abbr: string): NearMissMeta => ({
   },
 });
 
+// 12/18 overnight sweep (Kevin 12/18 "implement quick wins automatically"): restaurant state pages with 100+ impressions at
+// positions 10-20 in GSC 11/19-12/16 and no 12/8 rewrite: North Carolina 494 impressions pos 17.9, New Hampshire 251 pos 20.0,
+// Alabama 149 pos 10.5, all 0 clicks except Alabama 1. Same bound $1,153 fact as above. The description does not repeat the
+// same-day quote line, so no instant-quote promise is added (RULES 17). `prevTail` is the live sentence that ended the old text.
+const restaurantStatePlain = (state: string, abbr: string, tail: string, prevTail: string): NearMissMeta => ({
+  title: `${state} Restaurant Insurance: Bound $1,153/yr Policy`,
+  description: `In ${abbr}, a full-service restaurant we insure pays $1,153 a year for liability and property. ${tail}`,
+  previous: {
+    title: `${state} Restaurant Insurance: $1,153/yr Real Policy`,
+    description: `${state} restaurant insurance: a full-service restaurant we insure pays $1,153 a year for liability and property. ${prevTail}`,
+  },
+});
+
 // Tree service state pages (Kevin 2026-12-16 overnight SEO/LLM ask). These are not position 6-14 pages: in the 28 days
 // to 2026-12-14 (GSC, final data) the priced tree state pages drew about 7,000 impressions at positions ~38-55 with no
 // clicks, almost all on national question queries ("how much is tree service insurance", "tree trimming insurance cost").
@@ -52,6 +65,9 @@ export const NEAR_MISS_META: Record<string, NearMissMeta> = {
   "/insurance/restaurant/indiana": restaurantState("Indiana", "IN"),
   "/insurance/restaurant/georgia": restaurantState("Georgia", "GA"),
   "/insurance/restaurant/illinois": restaurantState("Illinois", "IL"),
+  "/insurance/restaurant/north-carolina": restaurantStatePlain("North Carolina", "NC", "What North Carolina requires and what moves the price.", "What North Carolina requires."),
+  "/insurance/restaurant/new-hampshire": restaurantStatePlain("New Hampshire", "NH", "What New Hampshire underwriters ask and what moves the price.", "What New Hampshire underwriters ask."),
+  "/insurance/restaurant/alabama": restaurantStatePlain("Alabama", "AL", "What Alabama requires and what moves the price.", "What Alabama requires."),
   "/insurance/restaurant/north-carolina/charlotte": {
     title: "Charlotte, NC Restaurant Insurance: Bound $1,153/yr Policy",
     description: "In Charlotte, a full-service restaurant we insure pays $1,153 a year for liability and property. Buying one? Mecklenburg permits do not transfer.",
