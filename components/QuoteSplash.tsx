@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 const NEXT_BASE =
   "https://track.nextinsurance.com/links?agent_affiliation=OUqiHM5BPdbYGtN6&serial=992855993&channel=affiliation";
 
-const CAL_LINK = "https://cal.com/team/cohesive-insurance-services/quote";
 
 const FOXQUILT_BASE =
   "https://join.foxquilt.com/2022-06-30/?agencyBrokerId=6a4d7c5f03e2e937813ffbf1&partnercode=FC+-+Kevin+Zhang&brokerCode=FQAGT&agencyId=6a4d7c5f03e2e937813ffbef";
@@ -69,11 +68,11 @@ function TeamQuoteCta() {
     <p className="text-sm text-[#6B6D71] text-center">
       Need more comprehensive coverage or prefer a person?{" "}
       <a
-        href={CAL_LINK}
-        onClick={() => fbq("trackCustom", "CalBookingClick")}
+        href="tel:+19295945450"
+        onClick={() => fbq("trackCustom", "CallClick")}
         className="underline font-semibold text-[#2040E7] hover:text-[#1A33B9]"
       >
-        Book a time with our team
+        Call our team at (929) 594-5450
       </a>
       .
     </p>
