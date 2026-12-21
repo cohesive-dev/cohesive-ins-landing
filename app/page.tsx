@@ -8,18 +8,8 @@ import { filterTrades } from '@/lib/trade-search';
 import HeroParticles from "@/components/HeroParticles";
 import { attributionDetails, captureAttribution, type Attribution } from "@/lib/attribution";
 import { COST_GUIDE_LINKS, ROOFER_DISCOVERY_LINKS } from "@/lib/seo/outcome-priority-links";
-import Cal, { getCalApi } from "@calcom/embed-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-
-const CAL_LINK = "https://cal.com/team/cohesive-insurance-services/quote";
-// The path cal.com's embed expects (everything after cal.com/).
-const CAL_EMBED_LINK = "team/cohesive-insurance-services/quote";
-const CAL_NAMESPACE = "quote";
-// Identifier (slug) of the custom "Business Type (Industry)" booking question on
-// the cal.com event. Must match the field's identifier EXACTLY (verified against
-// the live event config — note the capitals and double hyphen).
-const CAL_INDUSTRY_FIELD = "Business-Type--Industry";
 
 // Progressively format a US phone number as the user types: "(555) 123-4567".
 function formatUSPhone(value: string): string {
@@ -29,16 +19,6 @@ function formatUSPhone(value: string): string {
   return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
 }
 
-// cal.com's phone field only prefills from an E.164 value (e.g. +15551234567).
-// Normalize a US number typed as "(555) 123-4567" into that shape.
-function toE164US(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length === 10) return `+1${digits}`;
-  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
-  if (phone.trim().startsWith("+")) return phone.trim();
-  return digits ? `+${digits}` : phone;
-}
-const BRAND = "#2040E7";
 
 // ─── Brand palette ──────────────────────────────────────────────────────────
 // highlight #2040E7 - official highlight color; primary CTA, matches the logo
@@ -226,7 +206,6 @@ function TradeSelect({ options, value, onChange, onRawChange }: { options: strin
   );
 }
 
-type Prefill = { name?: string; email?: string; phone?: string; businessType?: string; zip?: string };
 
 const PARTIAL_EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 
@@ -239,7 +218,7 @@ function hasContactHandle(f: { email: string; phone: string }): boolean {
   );
 }
 
-function QuoteForm({ onBookMeeting }: { onBookMeeting: (prefill?: Prefill) => void }) {
+function QuoteForm() {
   const trades = [
     "Roofing", "Electrical", "Plumbing", "HVAC", "General Contracting",
     "Trucking & Logistics", "Restaurants & Bars", "Painting", "Garages", "Retail",
@@ -399,12 +378,11 @@ function QuoteForm({ onBookMeeting }: { onBookMeeting: (prefill?: Prefill) => vo
           We&apos;ve got your {businessType ? `${businessType.toLowerCase()} ` : "business "}details{zip ? ` for ZIP ${zip}` : ""}. Our team will reach out in under 30 minutes with your quote.
         </p>
         <p className="text-sm font-semibold text-[#131517] mb-3">Don&apos;t want to wait? Talk to us now.</p>
-        <button
-          type="button"
-          onClick={() => onBookMeeting({ name, email, phone, businessType, zip })}
+        <a
+          href="tel:+19295945450"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-[#2040E7] text-white text-sm font-bold hover:bg-[#1A33B9] transition-colors">
-          Schedule a phone call →
-        </button>
+          Call us: (929) 594-5450 →
+        </a>
       </div>
     );
   }
@@ -461,8 +439,7 @@ function QuoteForm({ onBookMeeting }: { onBookMeeting: (prefill?: Prefill) => vo
         </div>
       </div>
       <p className="text-sm text-[#6B6D71]">
-        <button type="button" onClick={() => onBookMeeting()} className="text-[#2040E7] font-semibold hover:underline">Schedule a phone call</button>
-        {" "}or call{" "}
+        Prefer to talk? Call{" "}
         <a href="tel:+19295945450" className="text-[#2040E7] font-semibold hover:underline">+1 (929) 594-5450</a>
       </p>
       <PartialCaptureDisclosure />
@@ -470,79 +447,7 @@ function QuoteForm({ onBookMeeting }: { onBookMeeting: (prefill?: Prefill) => vo
   );
 }
 
-function CalEmbed({ prefill, onBack, layout = "month_view" }: { prefill?: Prefill; onBack: () => void; layout?: "month_view" | "week_view" | "column_view" }) {
-  // ZIP has no dedicated booking field, so it rides along in the notes.
-  // Business type + phone also go in the notes as a resilient fallback.
-  const notesParts: string[] = [];
-  if (prefill?.businessType) notesParts.push(`Business type: ${prefill.businessType}`);
-  if (prefill?.zip) notesParts.push(`ZIP: ${prefill.zip}`);
-  if (prefill?.phone) notesParts.push(`Phone: ${prefill.phone}`);
-  const notes = notesParts.join(" · ");
-
-  const bookingConfig: Record<string, string> = { layout, theme: "light" };
-  if (prefill?.name) bookingConfig.name = prefill.name;
-  if (prefill?.email) bookingConfig.email = prefill.email;
-  // Prefill the phone two ways since the visible box can bind to either the
-  // attendeePhoneNumber field or the booking *location* (this event's location
-  // is type "phone"). Both take an E.164 value; the unused one is ignored.
-  if (prefill?.phone) {
-    const e164 = toE164US(prefill.phone);
-    bookingConfig.attendeePhoneNumber = e164;
-    bookingConfig.location = JSON.stringify({ value: "phone", optionValue: e164 });
-  }
-  if (prefill?.businessType) bookingConfig[CAL_INDUSTRY_FIELD] = prefill.businessType;
-  if (notes) bookingConfig.notes = notes;
-
-  useEffect(() => {
-    (async () => {
-      const cal = await getCalApi({ namespace: CAL_NAMESPACE });
-      cal("ui", {
-        theme: "light",
-        hideEventTypeDetails: false,
-        layout,
-        // Drive cal.com's accent color from the Cohesive brand color.
-        cssVarsPerTheme: {
-          light: { "cal-brand": BRAND },
-          dark: { "cal-brand": BRAND },
-        },
-      });
-    })();
-  }, [layout]);
-
-  return (
-    <div className="rounded-sm overflow-hidden shadow-xl border border-slate-200 bg-white">
-      {/* Cohesive-branded header */}
-      <div className="flex items-center justify-between gap-4 bg-[#2040E7] px-5 sm:px-6 py-4">
-        <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="Cohesive" className="h-8 w-auto object-contain brightness-0 invert" />
-          <div className="text-left">
-            <div className="text-white font-bold text-sm leading-tight">Schedule a phone call</div>
-            <div className="text-white/70 text-xs">Pick a time, we&apos;ll bring the quote.</div>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="shrink-0 text-white/90 text-sm font-semibold hover:text-white transition-colors">
-          ← Back
-        </button>
-      </div>
-
-      <div className="h-[640px] overflow-hidden">
-        <Cal
-          namespace={CAL_NAMESPACE}
-          calLink={CAL_EMBED_LINK}
-          config={bookingConfig}
-          style={{ width: "100%", height: "100%", overflow: "scroll" }}
-        />
-      </div>
-    </div>
-  );
-}
-
 function Hero() {
-  const [showCal, setShowCal] = useState(false);
-  const [prefill, setPrefill] = useState<Prefill>({});
 
   const collage = [
     { title: "Roofing", image: "https://images.unsplash.com/photo-1632759145351-1d592919f522?w=700&q=80&auto=format&fit=crop" },
@@ -552,29 +457,6 @@ function Hero() {
     { title: "General Contracting", image: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=700&q=80&auto=format&fit=crop" },
     { title: "Restaurants", image: "https://images.unsplash.com/photo-1622021142947-da7dedc7c39a?w=700&q=80&auto=format&fit=crop" },
   ];
-
-  if (showCal) {
-    return (
-      <section className="relative overflow-hidden pt-20">
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 md:pt-20 text-center">
-          {/* Soft white halo keeps the particle network clear of the headline */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-6 bottom-[-1.5rem] mx-auto max-w-4xl rounded-full bg-white/90 blur-2xl" />
-          <h1 className="text-[clamp(1rem,calc((100vw_-_2.5rem)/16.18),3rem)] font-bold text-[#2040E7] leading-tight tracking-tight mb-4 whitespace-nowrap relative">
-            Better business insurance for less
-          </h1>
-          <p className="relative hidden sm:block text-lg text-[#6B6D71] leading-relaxed max-w-2xl mx-auto">
-            Get better pricing on insurance for your business, through our proprietary network and data. Fast quotes, comprehensive coverage.
-          </p>
-        </div>
-
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 md:mt-16">
-          <CalEmbed prefill={prefill} onBack={() => setShowCal(false)} />
-        </div>
-
-        <div className="h-6 md:h-10" />
-      </section>
-    );
-  }
 
   return (
     <section className="relative overflow-hidden pt-20">
@@ -605,7 +487,7 @@ function Hero() {
           {/* Soft white halo keeps the particle network clear of the form */}
           <div aria-hidden="true" className="pointer-events-none absolute -inset-x-8 md:-inset-x-14 top-16 md:top-24 -bottom-10 md:-bottom-14 -z-10 bg-white/90 blur-2xl" />
           <div className="md:flex-5 bg-white shadow-xl p-6 sm:p-8">
-            <QuoteForm onBookMeeting={(data) => { setPrefill(data ?? {}); setShowCal(true); }} />
+            <QuoteForm />
           </div>
 
           <div className="md:flex-2 bg-[#2040E7] p-6 flex flex-col justify-between">
@@ -1226,8 +1108,6 @@ function Testimonials() {
 // ─── CTA ──────────────────────────────────────────────────────────────────────
 
 function CTA() {
-  const [showCal, setShowCal] = useState(false);
-  const [prefill, setPrefill] = useState<Prefill>({});
 
   return (
     <section id="get-quote" className="relative overflow-hidden py-24">
@@ -1242,13 +1122,9 @@ function CTA() {
         </div>
 
         <div className="max-w-2xl mx-auto">
-          {showCal ? (
-            <CalEmbed prefill={prefill} onBack={() => setShowCal(false)} layout="column_view" />
-          ) : (
-            <div className="bg-white shadow-xl border border-slate-200 p-6 sm:p-8 text-left">
-              <QuoteForm onBookMeeting={(data) => { setPrefill(data ?? {}); setShowCal(true); }} />
-            </div>
-          )}
+          <div className="bg-white shadow-xl border border-slate-200 p-6 sm:p-8 text-left">
+            <QuoteForm />
+          </div>
         </div>
       </div>
     </section>
@@ -1280,13 +1156,13 @@ function QuoteModal({ open, onClose }: { open: boolean; onClose: () => void }) {
         <div className="text-[11px] font-bold text-[#2040E7] tracking-[0.08em] uppercase mb-2">Get a Quote</div>
         <h3 className="text-xl font-bold text-[#131517] mb-3">Let&apos;s get you covered.</h3>
         <p className="text-sm text-[#6B6D71] leading-relaxed mb-6">
-          Fill out our quick intake form and we&apos;ll reach out within 30 minutes with your options, or skip the wait and book a time to talk with us directly.
+          Fill out our quick intake form and we&apos;ll reach out within 30 minutes with your options, or skip the wait and call us directly.
         </p>
 
         <div className="flex flex-col gap-3">
-          <a href={CAL_LINK} target="_blank" rel="noopener noreferrer" onClick={onClose}
+          <a href="tel:+19295945450" onClick={onClose}
             className="w-full text-center px-5 py-3 rounded-sm bg-[#2040E7] text-white text-sm font-bold hover:bg-[#1A33B9] transition-colors">
-            Schedule a phone call
+            Call us: (929) 594-5450
           </a>
           <a href="#get-quote" onClick={onClose}
             className="w-full text-center px-5 py-3 rounded-sm border border-slate-300 text-[#272A2D] text-sm font-bold hover:bg-slate-50 transition-colors">
