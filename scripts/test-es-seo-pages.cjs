@@ -120,7 +120,7 @@ const BASE='https://www.cohesiveinsure.com';
  for(const params of [{vertical:'electrician'},{vertical:'plumber'}])assert.equal(await esLink(nat,params),undefined,`${params.vertical}: no Spanish link`);
  assert.equal(await esLink(geoPage,{vertical:'restaurant',geo:'texas'}),undefined,'restaurant state pages: no Spanish link (hub only)');
  assert.match(fs.readFileSync(appFile('insurance/page.tsx'),'utf8'),/ES_PAGES\.map\(/,'insurance hub lists every Spanish page');
- const home=fs.readFileSync(appFile('page.tsx'),'utf8');for(const h of ['/es/seguro/contratistas"','/es/seguro/restaurantes-mexicanos"'])assert.ok(home.includes(h),`homepage footer links ${h}`);
+ const home=fs.readFileSync(path.join(root,'components/HomePage.tsx'),'utf8');for(const h of ['/es/seguro/contratistas"','/es/seguro/restaurantes-mexicanos"'])assert.ok(home.includes(h),`homepage footer links ${h}`);
  // 4. Spanish restaurant form through the real route.
  const Form=require('../components/es/SpanishRestaurantForm.tsx').default;
  const props={source:'seo-es-mexican-restaurant',pageType:{slug:'mexican-restaurant',noun:'Mexican restaurant'}};

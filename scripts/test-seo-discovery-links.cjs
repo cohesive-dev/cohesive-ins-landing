@@ -20,7 +20,7 @@ for(const l of ROOFER_DISCOVERY_LINKS){
 }
 for(const h of ['/insurance/roofer/new-york','/insurance/roofer/florida'])assert.ok(ROOFER_DISCOVERY_LINKS.some(l=>l.href===h),h);
 assert.ok(!ROOFER_DISCOVERY_LINKS.some(l=>/oklahoma|louisiana|washington/.test(l.href)),'no closed-state roofer page');
-const home=fs.readFileSync(appFile('page.tsx'),'utf8');
+const home=fs.readFileSync(path.join(root,'components/HomePage.tsx'),'utf8');
 const footer=home.slice(home.indexOf('function Footer('));assert.ok(home.includes('function Footer('),'homepage has a Footer');
 const live=footer.split('\n').filter(l=>!/^\s*(\/\/|\{\/\*)/.test(l)).join('\n');
 assert.match(live,/ROOFER_DISCOVERY_LINKS\.map\(/,'the Footer renders the list');
