@@ -16,6 +16,7 @@ import { GUIDE_UPDATED } from "@/lib/guides/restaurant";
 import { ORG_REF, PERSON_REF, PRODUCER_NAME, PRODUCER_PATH, PHONE_DISPLAY, PHONE_E164 } from "@/lib/entity";
 import { getStartupGuide, getRelatedGuides, getStateGuides, STARTUP_GUIDES } from "@/lib/guides/catalog";
 import { withNearMissMeta } from "@/lib/seo/near-miss-meta";
+import { GUIDE_TITLE_TEST } from "@/lib/seo/title-test-20261229";
 
 export const dynamicParams = false;
 export function generateStaticParams() { return STARTUP_GUIDES.map(({ slug }) => ({ slug })); }
@@ -24,7 +25,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const guide = getStartupGuide((await params).slug);
   if (!guide) return {};
-  const title = `${guide.metaTitle ?? guide.title} | Cohesive`;
+  const title = GUIDE_TITLE_TEST[guide.slug] ?? `${guide.metaTitle ?? guide.title} | Cohesive`;
   return withNearMissMeta(`/guides/${guide.slug}`, { title, description: guide.description, alternates: { canonical: `/guides/${guide.slug}` }, openGraph: { title, description: guide.description, type: "article", url: `/guides/${guide.slug}`, modifiedTime: guide.updatedAt ?? GUIDE_UPDATED }, twitter: { card: "summary_large_image", title, description: guide.description } });
 }
 
