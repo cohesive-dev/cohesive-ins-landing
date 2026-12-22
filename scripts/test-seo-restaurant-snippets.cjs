@@ -138,7 +138,7 @@ assert.equal((pageSrc.match(/<StartupQuoteForm /g)||[]).length,1);
   const official=/^https:\/\/(www\.wcb\.ny\.gov|www\.nysenate\.gov|nyc-business\.nyc\.gov|regs\.health\.ny\.gov)\//;
   for(const want of [/Workers' comp/,/Disability and Paid Family Leave/,/Dram shop/,/five boroughs/,/Outside New York City/]){
    const f=ny.stateFacts.find(x=>want.test(x.title));assert.ok(f,`NY fact ${want}`);assert.match(f.source?.href??'',official,f.title);}
-  assert.match(fs.readFileSync(path.join(root,'app/page.tsx'),'utf8'),/href: "\/insurance\/restaurant\/new-york"/,'homepage links the NY hub');
+  assert.match(fs.readFileSync(path.join(root,'components/HomePage.tsx'),'utf8'),/href: "\/insurance\/restaurant\/new-york"/,'homepage links the NY hub');
   assert.match(fs.readFileSync(path.join(root,'app/insurance/page.tsx'),'utf8'),/href="\/insurance\/restaurant\/new-york"/,'/insurance links the NY hub');}
  // CTR pass 2026-10-16: restaurant opening guides and the lease guide fit ~60 characters with " | Cohesive" (H1 unchanged);
  // church titles lead with the bound $445 liability price; price-free trade titles name the full state.
