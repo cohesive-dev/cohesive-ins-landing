@@ -1026,7 +1026,7 @@ export function buildContractorNational(t: Trade): PageContent {
         },
         {
           q: "Does tree-service insurance cover tree removal?",
-          a: "Yes, if the policy accepts removals. Our $1,371 per year claims-made quote covers removals with no height limit, and cranes and bucket trucks are fine. Describe climbing, rigging, crane use, storm-damaged trees and work near utilities. Compare the accepted operations, height terms and exclusions in the proposed policy before taking a job.",
+          a: "Yes, if the policy accepts removals. Our most common claims-made quote since November 16, 2026, $1,371 a year, covers removals with no height limit, and cranes and bucket trucks are fine. Describe climbing, rigging, crane use, storm-damaged trees and work near utilities. Compare the accepted operations, height terms and exclusions in the proposed policy before taking a job.",
         },
         {
           q: "Does tree removal insurance cost more than tree trimming insurance?",
