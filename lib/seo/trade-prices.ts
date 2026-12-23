@@ -17,6 +17,7 @@ import { ENCORE_CLOSED_STATES } from "@/lib/encore-states";
 // rehearsal rows. A trade whose only evidence was a rehearsal, a preview, a class mismatch, a
 // withdrawn price or an unknown carrier stays price-free.
 import type { PageContent } from "./data";
+import { STATE_PRICES } from "./roof-tree-state-prices";
 
 export const TRADE_PRICES_AS_OF = "2026-10-02";
 
@@ -349,6 +350,19 @@ export function tradePriceDisclaimer(p: TradePrice): string {
     "Your premium depends on your work, sales, payroll, location, limits and claims. It is not a quote or an offer of insurance.";
 }
 
+// Roofer state titles carry that state's own lowest real quote (Kevin 12/23 "lowest prices possible"; PR #176 review):
+// claims-made when 5+ businesses in the state were quoted it and it is lower; the national occurrence figure when the
+// state has an occurrence quote at or below it; otherwise no price (e.g. HI, OR, NM). A state
+// with no quotes in the window keeps the national figure. Returns null for "no price in the title".
+export function roofStateTitlePrice(p: TradePrice, abbr: string): TradePrice | null {
+  const row = STATE_PRICES.roof.find((r) => r.abbr === abbr);
+  if (!row) return p;
+  if (row.cm && row.cm.n >= 5 && row.cm.low < p.usd) {
+    return { ...p, usd: Math.floor(row.cm.low), line: "Claims-made general liability" };
+  }
+  return row.occ && Math.floor(row.occ.low) <= p.usd ? p : null;
+}
+
 const isCostQ = (q: string) => /how much|\bcosts?\b/i.test(q) && !/subcontract/i.test(q);
 const hasLegacyFloor = (text: string) => /\$\d+\/mo\b/.test(text);
 const legacyFloorRow = (row: { range: string }) => /\/mo\b/.test(row.range);
@@ -373,7 +387,11 @@ export function withTradePrice(
   const disclaimer = x?.disclaimer ?? tradePriceDisclaimer(p);
   return {
     ...c,
-    title: pricedTitle(opts.name, p, opts.place),
+    title: (() => {
+      if (slug !== "roofer" || !opts.place) return pricedTitle(opts.name, p, opts.place);
+      const tp = roofStateTitlePrice(p, opts.place.abbr);
+      return tp ? pricedTitle(opts.name, tp, opts.place) : priceFreeTitle(opts.name, opts.place);
+    })(),
     heroH1: x && !opts.place ? x.nationalH1 : c.heroH1,
     heroSub: hasLegacyFloor(c.heroSub)
       ? x?.heroSub ?? `Our lowest real ${p.line.toLowerCase()} price for this trade is ${priceText(p)}, ${kindPhrase(p)}. Tell us about your work and get your own quote in a few minutes.`
