@@ -108,15 +108,18 @@ function roofHub(): TradeHub {
   const binds = bindStats("roof");
   const occBind = binds.find((x) => x.form === "occurrence");
   const states = hubStates("roofer", "roof");
-  const summary = `Roofing insurance costs from ${usd(q.before.occurrence)} a year (about ${monthly(q.before.occurrence)} a month) for $1M/$2M occurrence general liability that includes commercial roofing. Since November 16, 2026 the most common quote is ${usd(q.since.occurrence)} occurrence or ${usd(q.since.claimsMade)} claims-made, across ${n} roofing businesses we quoted ${WINDOW} (data updated ${longDate(PRICE_DATA_UPDATED)}). Price stays flat up to about $500K in revenue, then rises with revenue and subcontracting.`;
+  // Kevin 2026-12-23: lead with the lowest real price. $1,359.42 claims-made was quoted and bound by roofers (PRICE_BINDS).
+  const cm = q.before.claimsMade;
+  const occ = q.before.occurrence;
+  const summary = `Roofing insurance costs from ${usd(cm)} a year (about ${monthly(cm)} a month) for $1M/$2M claims-made general liability, or from ${usd(occ)} (about ${monthly(occ)} a month) for occurrence, residential and commercial roofing included. Since November 16, 2026 the most common quote is ${usd(q.since.occurrence)} occurrence or ${usd(q.since.claimsMade)} claims-made, across ${n} roofing businesses we quoted ${WINDOW} (data updated ${longDate(PRICE_DATA_UPDATED)}). Price stays flat up to about $500K in revenue, then rises with revenue and subcontracting.`;
   return {
     slug: "roofer",
     key: "roof",
     noun: "roofers",
-    title: `Roofing Insurance Cost 2026: From ${whole(q.before.occurrence)}/yr | Cohesive`,
-    metaDescription: `Roofing insurance cost in 2026: from ${usd(q.before.occurrence)}/yr occurrence GL (about ${monthly(q.before.occurrence)}/mo), most common ${usd(q.since.occurrence)}, from ${n} real roofer quotes. Prices by state and revenue, coverage explained, fast quotes.`,
+    title: `Roofing Insurance Cost 2026: From ${whole(cm)}/yr | Cohesive`,
+    metaDescription: `Roofing insurance cost in 2026: from ${usd(cm)}/yr claims-made or ${usd(occ)}/yr occurrence GL (about ${monthly(occ)}/mo), most common ${usd(q.since.occurrence)}, from ${n} real roofer quotes. Prices by state and revenue, coverage explained, fast quotes.`,
     heroH1: "Roofing Insurance Cost in 2026: Real Quotes by State and Revenue",
-    heroSub: `Roofers get $1M/$2M occurrence general liability from ${usd(q.before.occurrence)} a year, covering residential and commercial roofing. See what ${n} roofing businesses were quoted, by state and by revenue, then get your own quote in minutes.`,
+    heroSub: `Roofers get $1M/$2M general liability from ${usd(cm)} a year claims-made or ${usd(occ)} occurrence, covering residential and commercial roofing. See what ${n} roofing businesses were quoted, by state and by revenue, then get your own quote in minutes.`,
     summary,
     states,
     bands: b,
@@ -135,18 +138,18 @@ function roofHub(): TradeHub {
       {
         id: "roofing-insurance-cost-per-month",
         h: "Roofing insurance cost per month",
-        p: `Roofing general liability starts at about ${monthly(q.before.occurrence)} a month: ${usd(q.before.occurrence)} a year for $1M/$2M occurrence, residential and commercial roofing included. Our most common roofing quote since November 16, 2026, ${usd(q.since.occurrence)} a year, is about ${monthly(q.since.occurrence)} a month. These are annual premiums divided by 12; many carriers offer monthly installments, and a financed plan can cost more in total than paying in full.`,
+        p: `Roofing general liability starts at about ${monthly(cm)} a month: ${usd(cm)} a year for $1M/$2M claims-made. Occurrence starts at ${usd(occ)} a year, about ${monthly(occ)} a month, residential and commercial roofing included. Our most common roofing quote since November 16, 2026, ${usd(q.since.occurrence)} a year, is about ${monthly(q.since.occurrence)} a month. These are annual premiums divided by 12; many carriers offer monthly installments, and a financed plan can cost more in total than paying in full.`,
       },
       {
         id: "cheapest-roofing-insurance",
         h: "Cheapest roofing insurance",
-        p: `The cheapest roofing general liability we have quoted is ${usd(q.before.occurrence)} a year (about ${monthly(q.before.occurrence)} a month) for $1M/$2M occurrence, covering residential and commercial roofing. Claims-made can cost less but needs tail coverage if you stop renewing, and many general contractors require occurrence. We compare several carriers that write roofing on one application, so you see the lowest price your business qualifies for.`,
+        p: `The cheapest roofing general liability we have quoted is ${usd(cm)} a year (about ${monthly(cm)} a month) for $1M/$2M claims-made, and roofers have bound it at that price. Claims-made covers claims made while the policy is active, so you need tail coverage if you stop renewing, and many general contractors require occurrence. The cheapest occurrence policy is ${usd(occ)} a year (about ${monthly(occ)} a month), covering residential and commercial roofing. We compare several carriers that write roofing on one application, so you see the lowest price your business qualifies for.`,
       },
     ],
     faqs: [
       {
         q: "How much does roofing insurance cost?",
-        a: `Roofing insurance costs from ${usd(q.before.occurrence)} a year for $1M/$2M occurrence general liability, about ${monthly(q.before.occurrence)} a month, covering residential and commercial roofing. Since November 16, 2026 the most common quote we see is ${usd(q.since.occurrence)} occurrence or ${usd(q.since.claimsMade)} claims-made. That is from ${n} roofing businesses we quoted ${WINDOW}. Workers' comp, commercial auto and equipment coverage are priced separately.`,
+        a: `Roofing insurance costs from ${usd(cm)} a year for $1M/$2M claims-made general liability (about ${monthly(cm)} a month), or from ${usd(occ)} for occurrence (about ${monthly(occ)} a month), covering residential and commercial roofing. Since November 16, 2026 the most common quote we see is ${usd(q.since.occurrence)} occurrence or ${usd(q.since.claimsMade)} claims-made. That is from ${n} roofing businesses we quoted ${WINDOW}. Workers' comp, commercial auto and equipment coverage are priced separately.`,
       },
       {
         q: "What is the average cost of roofing insurance?",
@@ -154,11 +157,11 @@ function roofHub(): TradeHub {
       },
       {
         q: "What is the cheapest roofing insurance?",
-        a: `The lowest occurrence general liability price we quote roofers is ${usd(q.before.occurrence)} a year for $1M/$2M, about ${monthly(q.before.occurrence)} a month, covering residential and commercial roofing; the most common quote since November 16, 2026 is ${usd(q.since.occurrence)}. Claims-made can cost less but needs tail coverage if you stop renewing, and some general contractors require occurrence. No carrier is cheapest for every roofer, so we compare several on the same application.`,
+        a: `The lowest general liability price we quote roofers is ${usd(cm)} a year for $1M/$2M claims-made, about ${monthly(cm)} a month. Claims-made needs tail coverage if you stop renewing, and some general contractors require occurrence; the lowest occurrence price is ${usd(occ)} (about ${monthly(occ)} a month), covering residential and commercial roofing, and the most common occurrence quote since November 16, 2026 is ${usd(q.since.occurrence)}. No carrier is cheapest for every roofer, so we compare several on the same application.`,
       },
       {
         q: "How much is roofing insurance per month?",
-        a: `About ${monthly(q.before.occurrence)} a month for $1M/$2M occurrence general liability (${usd(q.before.occurrence)} a year), residential and commercial roofing included; our most common roofing quote since November 16, 2026 is about ${monthly(q.since.occurrence)} a month (${usd(q.since.occurrence)} a year). Workers' comp, auto and equipment coverage are extra.`,
+        a: `From about ${monthly(cm)} a month for $1M/$2M claims-made general liability (${usd(cm)} a year), or about ${monthly(occ)} a month for occurrence (${usd(occ)} a year), residential and commercial roofing included; our most common roofing quote since November 16, 2026 is about ${monthly(q.since.occurrence)} a month (${usd(q.since.occurrence)} a year). Workers' comp, auto and equipment coverage are extra.`,
       },
       {
         q: "How do I get roofing insurance quotes?",
@@ -176,27 +179,30 @@ function roofHub(): TradeHub {
 function treeHub(): TradeHub {
   const q = COMMON_QUOTES.tree;
   const n = PRICE_SUMMARY.tree.businesses;
-  // Kevin 2026-12-16 override (price-evidence.md): never publish the tree $1,271 claims-made figure. The hub shows the
-  // claims-made quote at the rate in effect since the Nov 16, 2026 price step, and drops the claims-made bind median.
-  const cmNow = (v: number | null) => (v === q.before.claimsMade ? q.since.claimsMade : v);
-  const b = PRICE_BANDS.tree.map((r) => ({ ...r, cmMedian: cmNow(r.cmMedian), cmLow: cmNow(r.cmLow) }));
-  const binds = bindStats("tree").filter((x) => x.form !== "claims-made");
-  const states = hubStates("tree-service", "tree").map((r) => ({ ...r, cmLow: cmNow(r.cmLow) }));
+  const b = PRICE_BANDS.tree;
+  const binds = bindStats("tree");
+  const cmBind = binds.find((x) => x.form === "claims-made");
+  const states = hubStates("tree-service", "tree");
   const study = STUDY["tree-service"];
-  const summary = `Tree service insurance costs ${usd(q.since.claimsMade)} a year (about ${monthly(q.since.claimsMade)} a month) for $1M/$2M claims-made general liability with no height limit, and cranes and bucket trucks are fine. That is the most common quote since November 16, 2026 (occurrence: ${usd(q.since.occurrence)}), across ${n} tree services we quoted ${WINDOW} (data updated ${longDate(PRICE_DATA_UPDATED)}).`;
+  // Kevin 2026-12-23: lead with the lowest real price. Lowest tree claims-made bind ($1,222.18, higher deductible) and the
+  // standard-deductible claims-made price ($1,271.18), both bound by tree services (PRICE_BINDS).
+  const floor = Math.min(...PRICE_BINDS.filter((x) => x.trade === "tree" && x.form === "claims-made").map((x) => x.premium));
+  const std = q.before.claimsMade;
+  const from = `from ${usd(floor)} a year (about ${monthly(floor)} a month) for $1M/$2M claims-made general liability with a higher deductible, or ${usd(std)} claims-made at the standard deductible`;
+  const summary = `Tree service insurance costs ${from}, with no height limit, and cranes and bucket trucks are fine. Tree services have bound both prices with us. Since November 16, 2026 the most common quote is ${usd(q.since.claimsMade)} claims-made (occurrence: ${usd(q.since.occurrence)}), across ${n} tree services we quoted ${WINDOW} (data updated ${longDate(PRICE_DATA_UPDATED)}).${cmBind ? ` Tree services that bound claims-made with us pay a median ${usd(cmBind.median)} a year.` : ""}`;
   return {
     slug: "tree-service",
     key: "tree",
     noun: "tree services",
-    title: `Tree Service Insurance Cost 2026: ${whole(q.since.claimsMade)}/yr | Cohesive`,
-    metaDescription: `Tree service insurance cost in 2026: ${usd(q.since.claimsMade)}/yr (about ${monthly(q.since.claimsMade)}/mo), no height limit, cranes and bucket trucks fine. Real quotes from ${n} tree services by state and revenue, arborist costs, fast quotes.`,
+    title: `Tree Service Insurance Cost 2026: From ${whole(floor)}/yr | Cohesive`,
+    metaDescription: `Tree service insurance cost in 2026: from ${usd(floor)}/yr claims-made (higher deductible), ${usd(std)} standard deductible, most common ${usd(q.since.claimsMade)}. No height limit, cranes and bucket trucks fine. Real quotes from ${n} tree services by state and revenue, arborist costs, fast quotes.`,
     heroH1: "Tree Service Insurance Cost in 2026: Real Quotes by State and Revenue",
-    heroSub: `Tree services and arborists get $1M/$2M claims-made general liability quoted at ${usd(q.since.claimsMade)} a year with no height limit; cranes and bucket trucks are fine. See what ${n} tree services were quoted, by state and by revenue, then get your own quote in minutes.`,
+    heroSub: `Tree services and arborists get $1M/$2M claims-made general liability from ${usd(floor)} a year with a higher deductible, or ${usd(std)} at the standard deductible, with no height limit; cranes and bucket trucks are fine. See what ${n} tree services were quoted, by state and by revenue, then get your own quote in minutes.`,
     summary,
     states,
     bands: b,
-    bandNote: `Median and lowest $1M/$2M general liability quote by the gross receipts each quote was rated on, ${WINDOW}. "n" is the number of tree services quoted in that band; small bands are shown as quoted. Claims-made figures for small tree services are shown at the rate in effect since November 16, 2026.`,
-    stateNote: `Lowest $1M/$2M quote in each state where we quoted at least five tree services, ${WINDOW}. Claims-made figures are shown at the rate in effect since November 16, 2026. Your state not listed? Your state page still has the local rules and a quote form.`,
+    bandNote: `Median and lowest $1M/$2M general liability quote by the gross receipts each quote was rated on, ${WINDOW}. "n" is the number of tree services quoted in that band; small bands are shown as quoted.`,
+    stateNote: `Lowest $1M/$2M quote in each state where we quoted at least five tree services, ${WINDOW}. Your state not listed? Your state page still has the local rules and a quote form.`,
     binds,
     coverages: [
       { name: "General liability: claims-made vs occurrence", desc: `Claims-made covers claims made while the policy is active and is the cheaper form for tree work (${usd(q.since.claimsMade)} vs ${usd(q.since.occurrence)} on our most common quote). Occurrence covers anything that happened during the policy year, even if the claim comes later, with no tail to buy when you stop renewing. Some property managers and general contractors require occurrence.` },
@@ -210,17 +216,17 @@ function treeHub(): TradeHub {
       {
         id: "how-much-is-tree-service-insurance",
         h: "How much is tree service insurance?",
-        p: `${usd(q.since.claimsMade)} a year for $1M/$2M claims-made general liability, with no height limit; cranes and bucket trucks are fine. That is our most common tree service quote since November 16, 2026, across ${n} tree services we quoted ${WINDOW}. Workers' comp, commercial auto and equipment coverage are priced separately.`,
+        p: `Tree service insurance costs ${from}, with no height limit; cranes and bucket trucks are fine. Our most common tree service quote since November 16, 2026 is ${usd(q.since.claimsMade)} claims-made, across ${n} tree services we quoted ${WINDOW}. Workers' comp, commercial auto and equipment coverage are priced separately.`,
       },
       {
         id: "tree-service-insurance-cost-per-month",
         h: "Tree service insurance cost per month",
-        p: `About ${monthly(q.since.claimsMade)} a month: ${usd(q.since.claimsMade)} a year for $1M/$2M claims-made general liability. Occurrence, most commonly ${usd(q.since.occurrence)} a year, is about ${monthly(q.since.occurrence)} a month. These are annual premiums divided by 12; many carriers offer monthly installments, and a financed plan can cost more in total than paying in full.`,
+        p: `From about ${monthly(floor)} a month: ${usd(floor)} a year for $1M/$2M claims-made general liability with a higher deductible, or about ${monthly(std)} a month (${usd(std)} a year) at the standard deductible. Our most common claims-made quote since November 16, 2026, ${usd(q.since.claimsMade)}, is about ${monthly(q.since.claimsMade)} a month. Occurrence, most commonly ${usd(q.since.occurrence)} a year, is about ${monthly(q.since.occurrence)} a month. These are annual premiums divided by 12; many carriers offer monthly installments, and a financed plan can cost more in total than paying in full.`,
       },
       {
         id: "arborist-insurance-cost",
         h: "Arborist insurance cost",
-        p: `Arborists are rated as tree work, so the same price applies: ${usd(q.since.claimsMade)} a year (about ${monthly(q.since.claimsMade)} a month) for $1M/$2M claims-made general liability. Consulting-only arborists who never climb or cut can need professional liability as well, so tell us how much of your work is consulting, pruning and removal.`,
+        p: `Arborists are rated as tree work, so the same prices apply: ${from}; the most common claims-made quote since November 16, 2026 is ${usd(q.since.claimsMade)}. Consulting-only arborists who never climb or cut can need professional liability as well, so tell us how much of your work is consulting, pruning and removal.`,
       },
       {
         id: "tree-removal-insurance",
@@ -236,11 +242,11 @@ function treeHub(): TradeHub {
     faqs: [
       {
         q: "How much does tree service insurance cost?",
-        a: `Tree service insurance costs ${usd(q.since.claimsMade)} a year for $1M/$2M claims-made general liability, about ${monthly(q.since.claimsMade)} a month, with no height limit; cranes and bucket trucks are fine. That is the most common quote since November 16, 2026; occurrence is most commonly ${usd(q.since.occurrence)}. That is from ${n} tree services we quoted ${WINDOW}. Workers' comp, auto and equipment coverage are priced separately.`,
+        a: `Tree service insurance costs ${from}, with no height limit; cranes and bucket trucks are fine. The most common quote since November 16, 2026 is ${usd(q.since.claimsMade)} claims-made; occurrence is most commonly ${usd(q.since.occurrence)}. That is from ${n} tree services we quoted ${WINDOW}. Workers' comp, auto and equipment coverage are priced separately.`,
       },
       {
         q: "What is the average cost of tree service insurance?",
-        a: `For tree services under $500K in gross receipts the most common claims-made general liability quote since November 16, 2026 is ${usd(q.since.claimsMade)}; from $500K to $1M the median was ${usd(b[2].cmMedian)}. In our earlier study of ${study.businesses} tree services, other carriers' median quote for the same businesses was ${whole(study.otherCarrierMedian)}.`,
+        a: `For tree services under $500K in gross receipts the most common claims-made general liability quote since November 16, 2026 is ${usd(q.since.claimsMade)}; from $500K to $1M the median was ${usd(b[2].cmMedian)}.${cmBind ? ` Tree services that bound claims-made with us pay a median ${usd(cmBind.median)} a year (${cmBind.count} policies).` : ""} In our earlier study of ${study.businesses} tree services, other carriers' median quote for the same businesses was ${whole(study.otherCarrierMedian)}.`,
       },
       {
         q: "How much does arborist insurance cost?",
@@ -252,11 +258,11 @@ function treeHub(): TradeHub {
       },
       {
         q: "What is the cheapest tree service insurance?",
-        a: `Our most common general liability quote for tree services is ${usd(q.since.claimsMade)} a year for $1M/$2M claims-made, with no height limit. No single carrier is cheapest for every crew, so we compare several that write tree work on the same application, and check height and crane terms, not just the premium.`,
+        a: `The cheapest tree service general liability we have placed is ${usd(floor)} a year for $1M/$2M claims-made with a higher deductible, and ${usd(std)} at the standard deductible, with no height limit. Our most common quote since November 16, 2026 is ${usd(q.since.claimsMade)} claims-made. No single carrier is cheapest for every crew, so we compare several that write tree work on the same application, and check height and crane terms, not just the premium.`,
       },
       {
         q: "How much is tree service insurance per month?",
-        a: `About ${monthly(q.since.claimsMade)} a month for $1M/$2M claims-made general liability (${usd(q.since.claimsMade)} a year), no height limit. Occurrence is about ${monthly(q.since.occurrence)} a month (${usd(q.since.occurrence)} a year). Workers' comp, auto and equipment coverage are extra.`,
+        a: `From about ${monthly(floor)} a month for $1M/$2M claims-made general liability with a higher deductible (${usd(floor)} a year), or about ${monthly(std)} a month at the standard deductible (${usd(std)} a year), no height limit. The most common claims-made quote since November 16, 2026 is about ${monthly(q.since.claimsMade)} a month (${usd(q.since.claimsMade)} a year). Occurrence is about ${monthly(q.since.occurrence)} a month (${usd(q.since.occurrence)} a year). Workers' comp, auto and equipment coverage are extra.`,
       },
       {
         q: "Do I need separate tree removal insurance?",
