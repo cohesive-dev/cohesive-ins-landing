@@ -60,9 +60,9 @@ export default function TradeHubSections({ slug, part }: { slug: HubSlug; part: 
                     <Link href={s.href} className="font-semibold text-[#2040E7] underline">{s.name}</Link>
                   </td>
                   <td className={td}>{s.businesses}</td>
-                  <td className={td}>{s.cmN ? `${usd(s.cmLow)}/yr` : "-"}</td>
+                  <td className={td}>{s.cmN ? `${usd(s.cmLow)}/yr${s.cmN < 5 ? " (small sample)" : ""}` : "-"}</td>
                   <td className={td}>{med(s.cmMedian, s.cmN)}</td>
-                  <td className={td}>{s.occN ? `${usd(s.occLow)}/yr` : "-"}</td>
+                  <td className={td}>{s.occN ? `${usd(s.occLow)}/yr${s.occN < 5 ? " (small sample)" : ""}` : "-"}</td>
                   <td className={td}>{med(s.occMedian, s.occN)}</td>
                 </tr>
               ))}

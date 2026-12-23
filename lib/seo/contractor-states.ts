@@ -477,8 +477,10 @@ export function buildContractorState(cs: ContractorState, t: Trade): PageContent
   const row = tradePrice("roofer", cs.abbr) ? STATE_PRICES.roof.find((r) => r.abbr === cs.abbr) : undefined;
   const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const mo = (n: number) => `about $${Math.round(n / 12).toLocaleString("en-US")}/mo`;
+  // Each price carries its own form's count (cheapest quote per business in that form); under five is a small sample.
+  const among = (n: number, form: string) => (n === 1 ? `the one ${cs.name} roofing business we quoted ${form}` : `${n} ${cs.name} roofing businesses quoted ${form}`) + (n < 5 ? ", a small sample" : "");
   const lowLine = row && (row.cm || row.occ)
-    ? `Roofers in ${cs.name}: $1M/$2M general liability from ${[row.cm ? `${money(row.cm.low)} claims-made (${mo(row.cm.low)})` : "", row.occ ? `${money(row.occ.low)} occurrence${row.cm ? "" : ` (${mo(row.occ.low)})`}` : ""].filter(Boolean).join(", or ")}. ${row.businesses === 1 ? `That is the quote for the one ${cs.name} roofing business we quoted from Oct 20 to Nov 26, 2026 (a small sample);` : `That is the lowest quote among the ${row.businesses} ${cs.name} roofing businesses we quoted from Oct 20 to Nov 26, 2026${row.businesses < 5 ? " (a small sample)" : ""}, cheapest quote per business;`} your price depends on your revenue, subcontracting and claims.`
+    ? `Roofers in ${cs.name}: $1M/$2M general liability from ${[row.cm ? `${money(row.cm.low)} claims-made (${mo(row.cm.low)})` : "", row.occ ? `${money(row.occ.low)} occurrence${row.cm ? "" : ` (${mo(row.occ.low)})`}` : ""].filter(Boolean).join(", or ")}. ${[row.cm ? `The claims-made figure is the lowest quote among ${among(row.cm.n, "claims-made")}` : "", row.occ ? `${row.cm ? "the" : "The"} occurrence figure is the lowest among ${among(row.occ.n, "occurrence")}` : ""].filter(Boolean).join("; ")}, from Oct 20 to Nov 26, 2026. Your price depends on your revenue, subcontracting and claims.`
     : undefined;
   // Pages built from a state profile replace stateFacts; keep the sourced roofer fact for the state on them too.
   const tradeFact = TRADE_STATE_FACTS[`roofer/${cs.slug}`];

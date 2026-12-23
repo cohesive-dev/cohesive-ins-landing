@@ -113,13 +113,6 @@ function hubStates(slug: HubSlug, key: "roof" | "tree"): HubStateRow[] {
     }));
 }
 
-// Lowest real price in one state for a trade (state pages; Kevin 2026-12-23). Undefined where we have no quote or the
-// state is price-free.
-export function stateLowest(key: "roof" | "tree", abbr: string): { occ: number | null; cm: number | null; businesses: number } | undefined {
-  const r = STATE_PRICES[key].find((x) => x.abbr === abbr);
-  if (!r || (!r.occ && !r.cm)) return undefined;
-  return { occ: r.occ?.low ?? null, cm: r.cm?.low ?? null, businesses: r.businesses };
-}
 export const STATE_WINDOW = `${shortDate(STATE_PRICES_WINDOW.start)} to ${shortDate(STATE_PRICES_WINDOW.end)}, 2026`;
 
 const span = (l: LineStat) => (l.first && l.last ? `${shortDate(l.first)} to ${shortDate(l.last)}, 2026` : "");
