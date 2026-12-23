@@ -176,12 +176,14 @@ function roofHub(): TradeHub {
 function treeHub(): TradeHub {
   const q = COMMON_QUOTES.tree;
   const n = PRICE_SUMMARY.tree.businesses;
-  const b = PRICE_BANDS.tree;
-  const binds = bindStats("tree");
-  const cmBind = binds.find((x) => x.form === "claims-made");
-  const states = hubStates("tree-service", "tree");
+  // Kevin 2026-12-16 override (price-evidence.md): never publish the tree $1,271 claims-made figure. The hub shows the
+  // claims-made quote at the rate in effect since the Nov 16, 2026 price step, and drops the claims-made bind median.
+  const cmNow = (v: number | null) => (v === q.before.claimsMade ? q.since.claimsMade : v);
+  const b = PRICE_BANDS.tree.map((r) => ({ ...r, cmMedian: cmNow(r.cmMedian), cmLow: cmNow(r.cmLow) }));
+  const binds = bindStats("tree").filter((x) => x.form !== "claims-made");
+  const states = hubStates("tree-service", "tree").map((r) => ({ ...r, cmLow: cmNow(r.cmLow) }));
   const study = STUDY["tree-service"];
-  const summary = `Tree service insurance costs ${usd(q.since.claimsMade)} a year (about ${monthly(q.since.claimsMade)} a month) for $1M/$2M claims-made general liability with no height limit, and cranes and bucket trucks are fine. That is the most common quote since November 16, 2026 (occurrence: ${usd(q.since.occurrence)}), across ${n} tree services we quoted ${WINDOW} (data updated ${longDate(PRICE_DATA_UPDATED)}).${cmBind ? ` Tree services that bound claims-made with us pay a median ${usd(cmBind.median)} a year.` : ""}`;
+  const summary = `Tree service insurance costs ${usd(q.since.claimsMade)} a year (about ${monthly(q.since.claimsMade)} a month) for $1M/$2M claims-made general liability with no height limit, and cranes and bucket trucks are fine. That is the most common quote since November 16, 2026 (occurrence: ${usd(q.since.occurrence)}), across ${n} tree services we quoted ${WINDOW} (data updated ${longDate(PRICE_DATA_UPDATED)}).`;
   return {
     slug: "tree-service",
     key: "tree",
@@ -193,8 +195,8 @@ function treeHub(): TradeHub {
     summary,
     states,
     bands: b,
-    bandNote: `Median and lowest $1M/$2M general liability quote by the gross receipts each quote was rated on, ${WINDOW}. "n" is the number of tree services quoted in that band; small bands are shown as quoted.`,
-    stateNote: `Lowest $1M/$2M quote in each state where we quoted at least five tree services, ${WINDOW}. Your state not listed? Your state page still has the local rules and a quote form.`,
+    bandNote: `Median and lowest $1M/$2M general liability quote by the gross receipts each quote was rated on, ${WINDOW}. "n" is the number of tree services quoted in that band; small bands are shown as quoted. Claims-made figures for small tree services are shown at the rate in effect since November 16, 2026.`,
+    stateNote: `Lowest $1M/$2M quote in each state where we quoted at least five tree services, ${WINDOW}. Claims-made figures are shown at the rate in effect since November 16, 2026. Your state not listed? Your state page still has the local rules and a quote form.`,
     binds,
     coverages: [
       { name: "General liability: claims-made vs occurrence", desc: `Claims-made covers claims made while the policy is active and is the cheaper form for tree work (${usd(q.since.claimsMade)} vs ${usd(q.since.occurrence)} on our most common quote). Occurrence covers anything that happened during the policy year, even if the claim comes later, with no tail to buy when you stop renewing. Some property managers and general contractors require occurrence.` },
@@ -238,7 +240,7 @@ function treeHub(): TradeHub {
       },
       {
         q: "What is the average cost of tree service insurance?",
-        a: `For tree services under $500K in gross receipts the most common claims-made general liability quote since November 16, 2026 is ${usd(q.since.claimsMade)}; from $500K to $1M the median was ${usd(b[2].cmMedian)}.${cmBind ? ` Tree services that bound claims-made with us pay a median ${usd(cmBind.median)} a year (${cmBind.count} policies).` : ""} In our earlier study of ${study.businesses} tree services, other carriers' median quote for the same businesses was ${whole(study.otherCarrierMedian)}.`,
+        a: `For tree services under $500K in gross receipts the most common claims-made general liability quote since November 16, 2026 is ${usd(q.since.claimsMade)}; from $500K to $1M the median was ${usd(b[2].cmMedian)}. In our earlier study of ${study.businesses} tree services, other carriers' median quote for the same businesses was ${whole(study.otherCarrierMedian)}.`,
       },
       {
         q: "How much does arborist insurance cost?",
