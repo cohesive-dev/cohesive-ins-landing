@@ -26,6 +26,8 @@ import type { Fact, PageContent } from "./data";
 import { priorityStateContent } from "./priority-state-content";
 import { TREE_STATE_GUIDES } from "./tree-state-guides";
 import { withRestorationMoldState } from "./restoration-mold-content";
+import { STATE_PRICES } from "./roof-tree-state-prices";
+import { tradePrice } from "./trade-prices";
 import type { Trade } from "./contractors";
 import { buildContractorNationalBase, finalizeTradePricing, plural } from "./contractors";
 
@@ -407,6 +409,17 @@ const TRADE_STATE_FACTS: Record<string, Fact> = {
     body: "Alabama's Home Builders Licensure Board requires a residential roofer license when you contract directly with a homeowner and the job costs more than $2,500. The application needs a $10,000 license bond naming the Board. The Board says its law does not address insurance, so the policy you need is set by your GCs, customers and other state rules such as workers' comp.",
     source: { label: "Alabama HBLB: residential roofer license application", href: "https://hblb.alabama.gov/wp-content/uploads/2026/03/NEW-ROOFERS-IND-APP-PACKET-23-08-30.pdf" },
   },
+  // Competitor-gap release 2026-12-23, checked against the regulators' own pages that day.
+  "roofer/minnesota": {
+    title: "Minnesota residential roofer license, $15,000 bond and insurance",
+    body: "Minnesota licenses residential roofing companies through the Department of Labor and Industry; the license is held by the company, which names a qualifying person, and the application needs a certificate of insurance and workers' comp compliance. State law requires a licensed residential roofer to post a bond of at least $15,000 and to carry general liability written by an insurer licensed in Minnesota of at least $100,000 per occurrence and $300,000 aggregate for bodily injury plus $25,000 for property damage, or a $300,000 single limit, with the certificate on file with the department.",
+    source: { label: "Minnesota Statutes 326B.86 (bond and insurance); Minnesota DLI: residential roofer license", href: "https://www.revisor.mn.gov/statutes/cite/326B.86" },
+  },
+  "roofer/texas": {
+    title: "Texas workers' comp is optional, with a notice duty",
+    body: "Texas lets private employers choose whether to carry workers' comp; it is not required in most cases. A roofing company that goes without it (a non-subscriber) must tell its employees and report to the Texas Department of Insurance, Division of Workers' Compensation. Many general contractors and commercial jobs still ask for a workers' comp certificate before you start.",
+    source: { label: "Texas Department of Insurance, DWC: employer coverage", href: "https://www.tdi.texas.gov/wc/employer/index.html" },
+  },
   "roofer/pennsylvania": {
     title: "Pennsylvania home improvement registration for roofers",
     body: "Pennsylvania's Attorney General lists roofs among home improvements. If you do $5,000 or more of home improvement work a year, including as a subcontractor, you register with the Attorney General and show liability insurance of at least $50,000 for personal injury and $50,000 for property damage. New home construction is not a home improvement under the law.",
@@ -458,11 +471,26 @@ export function buildContractorState(cs: ContractorState, t: Trade): PageContent
       metaDescription: `Pool builder insurance in ${cs.name}: describe excavation, shell installation and subcontractors. Compare construction and completed-work terms before requesting a quote.`,
     };
   }
-  if (t.slug !== "roofer" || cs.slug !== "texas") return content;
+  if (t.slug !== "roofer") return content;
+  // Kevin 2026-12-23: the hub's lowest prices in the body, only where this state's own quotes show them (cheapest per
+  // business, roof-tree-state-prices.ts). Price-free states and states with no quotes are left as they are.
+  const row = tradePrice("roofer", cs.abbr) ? STATE_PRICES.roof.find((r) => r.abbr === cs.abbr) : undefined;
+  const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const mo = (n: number) => `about $${Math.round(n / 12).toLocaleString("en-US")}/mo`;
+  // Each price carries its own form's count (cheapest quote per business in that form); under five is a small sample.
+  const among = (n: number, form: string) => (n === 1 ? `the one ${cs.name} roofing business we quoted ${form}` : `${n} ${cs.name} roofing businesses quoted ${form}`) + (n < 5 ? ", a small sample" : "");
+  const lowLine = row && (row.cm || row.occ)
+    ? `Roofers in ${cs.name}: $1M/$2M general liability from ${[row.cm ? `${money(row.cm.low)} claims-made (${mo(row.cm.low)})` : "", row.occ ? `${money(row.occ.low)} occurrence${row.cm ? "" : ` (${mo(row.occ.low)})`}` : ""].filter(Boolean).join(", or ")}. ${[row.cm ? `The claims-made figure is the lowest quote among ${among(row.cm.n, "claims-made")}` : "", row.occ ? `${row.cm ? "the" : "The"} occurrence figure is the lowest among ${among(row.occ.n, "occurrence")}` : ""].filter(Boolean).join("; ")}, from Oct 20 to Nov 26, 2026. Your price depends on your revenue, subcontracting and claims.`
+    : undefined;
+  // Pages built from a state profile replace stateFacts; keep the sourced roofer fact for the state on them too.
+  const tradeFact = TRADE_STATE_FACTS[`roofer/${cs.slug}`];
+  const withFact = tradeFact && !content.stateFacts.includes(tradeFact) ? { ...content, stateFacts: [...content.stateFacts, tradeFact] } : content;
+  const priced = lowLine ? { ...withFact, costNarrative: [lowLine, ...withFact.costNarrative] } : withFact;
+  if (cs.slug !== "texas") return priced;
   return {
-    ...content,
+    ...priced,
     faqs: [
-      ...content.faqs,
+      ...priced.faqs,
       {
         q: "How do claims-made and occurrence roofing quotes compare when I subcontract work in Texas?",
         a: "One Texas roofer reported about $377K in annual revenue, $133K paid to subcontractors and no W-2 employees. That roofer received a $1,795/year occurrence general liability quote (about $150 a month, residential and commercial roofing plus gutter, siding and decking work) with $1M/$2M limits. Since mid-November 2026 our most common roofing quote has been $1,895/year, also occurrence. These are quotes, not bound policies or rates for every Texas roofer, and a claims-made option on the same figures prices differently. Claims-made reporting terms and coverage continuity matter when roof damage is discovered later; an occurrence policy uses when the damage happened, subject to its terms. Compare the full forms and any general contractor requirements before choosing. Tell us your sales, subcontractor costs, roof work and contract terms so we can quote your own business.",
