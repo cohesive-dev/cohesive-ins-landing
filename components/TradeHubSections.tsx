@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { HUB_DATA_UPDATED, tradeHub, usd, type HubSlug } from "@/lib/seo/trade-hubs";
+import { HUB_DATA_UPDATED, HUB_REVIEWED, tradeHub, usd, type HubSlug } from "@/lib/seo/trade-hubs";
+import { ORG_REF, PERSON_REF, PRODUCER_NAME, PRODUCER_PATH } from "@/lib/entity";
+import { PRIMARY_NPN } from "@/lib/licenses";
 
 const SITE = "https://www.cohesiveinsure.com";
 
@@ -16,6 +18,20 @@ export default function TradeHubSections({ slug, part }: { slug: HubSlug; part: 
       { "@type": "ListItem", position: 2, name: slug === "roofer" ? "Roofing insurance cost" : "Tree service insurance cost", item: `${SITE}/insurance/${slug}` },
     ],
   };
+  // Article schema, same shape as the prices guide (app/guides/roofing-and-tree-service-insurance-prices-2026).
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: hub.heroH1,
+    description: hub.metaDescription,
+    mainEntityOfPage: `${SITE}/insurance/${slug}`,
+    datePublished: "2026-12-08",
+    dateModified: HUB_REVIEWED,
+    author: PERSON_REF,
+    publisher: ORG_REF,
+  };
+  const reviewed = new Date(`${HUB_REVIEWED}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const med = (v: number | null, n: number) => (n ? `${usd(v)} (${n}${n < 5 ? ", small sample" : ""})` : "-");
   const th = "px-3 py-2 text-left font-semibold text-[#131517]";
   const td = "px-3 py-2 text-[#3B3D40]";
   if (part === "tables") return (
@@ -31,8 +47,10 @@ export default function TradeHubSections({ slug, part }: { slug: HubSlug; part: 
               <tr>
                 <th className={th} scope="col">State</th>
                 <th className={th} scope="col">{hub.noun[0].toUpperCase() + hub.noun.slice(1)} quoted</th>
-                <th className={th} scope="col">Claims-made from</th>
-                <th className={th} scope="col">Occurrence from</th>
+                <th className={th} scope="col">Claims-made lowest</th>
+                <th className={th} scope="col">Claims-made median (n)</th>
+                <th className={th} scope="col">Occurrence lowest</th>
+                <th className={th} scope="col">Occurrence median (n)</th>
               </tr>
             </thead>
             <tbody>
@@ -42,8 +60,10 @@ export default function TradeHubSections({ slug, part }: { slug: HubSlug; part: 
                     <Link href={s.href} className="font-semibold text-[#2040E7] underline">{s.name}</Link>
                   </td>
                   <td className={td}>{s.businesses}</td>
-                  <td className={td}>{usd(s.cmLow)}/yr</td>
-                  <td className={td}>{usd(s.occLow)}/yr</td>
+                  <td className={td}>{s.cmN ? `${usd(s.cmLow)}/yr` : "-"}</td>
+                  <td className={td}>{med(s.cmMedian, s.cmN)}</td>
+                  <td className={td}>{s.occN ? `${usd(s.occLow)}/yr` : "-"}</td>
+                  <td className={td}>{med(s.occMedian, s.occN)}</td>
                 </tr>
               ))}
             </tbody>
@@ -83,11 +103,70 @@ export default function TradeHubSections({ slug, part }: { slug: HubSlug; part: 
         </div>
         <p className="mt-2 text-xs text-[#6B6D71]">{hub.bandNote}</p>
       </section>
+
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8" aria-labelledby="hub-by-coverage">
+        <h2 id="hub-by-coverage" className="text-2xl font-extrabold text-[#131517] mb-3">
+          {slug === "roofer" ? "Roofing insurance cost by coverage" : "Tree service insurance cost by coverage"}
+        </h2>
+        <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <table className="w-full text-sm">
+            <caption className="sr-only">{hub.costByCoverageNote}</caption>
+            <thead className="bg-[#F7F9FF]">
+              <tr>
+                <th className={th} scope="col">Coverage</th>
+                <th className={th} scope="col">What we have quoted</th>
+                <th className={th} scope="col">How it is rated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {hub.costByCoverage.map((c) => (
+                <tr key={c.line} className="border-t border-slate-100 align-top">
+                  <th className={td + " font-semibold"} scope="row">{c.line}</th>
+                  <td className={td}>{c.seen}</td>
+                  <td className={td}>{c.rated}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 text-xs text-[#6B6D71]">{hub.costByCoverageNote}</p>
+      </section>
+
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8" aria-labelledby="hub-workers-comp">
+        <h2 id="hub-workers-comp" className="text-2xl font-extrabold text-[#131517] mb-3">{hub.wc.h}</h2>
+        <div className="max-w-3xl space-y-3 text-base leading-relaxed text-[#3B3D40]">
+          {hub.wc.paras.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
+        </div>
+        <p className="mt-3 text-xs text-[#6B6D71]">
+          Official sources:{" "}
+          {hub.wc.links.map((l, i) => (
+            <span key={l.href}>
+              {i > 0 && "; "}
+              <a href={l.href} className="text-[#2040E7] underline" rel="noopener" target="_blank">{l.label}</a>
+            </span>
+          ))}
+          .
+        </p>
+      </section>
+
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8" aria-labelledby="hub-method">
+        <div className="rounded-xl border border-slate-200 bg-[#F7F9FF] p-5">
+          <h2 id="hub-method" className="text-lg font-extrabold text-[#131517] mb-2">How we got these numbers</h2>
+          <ul className="list-disc pl-5 space-y-1 text-sm text-[#3B3D40]">
+            {hub.method.map((m) => <li key={m.slice(0, 40)}>{m}</li>)}
+          </ul>
+          <p className="mt-3 text-sm text-[#3B3D40]">
+            Updated {reviewed}. Reviewed by{" "}
+            <Link href={PRODUCER_PATH} className="text-[#2040E7] underline">{PRODUCER_NAME}</Link>, licensed agent (NPN {PRIMARY_NPN}).
+          </p>
+        </div>
+      </section>
     </>
   );
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }} />
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 lg:pt-10" aria-labelledby="hub-summary">
         <div className="rounded-xl border border-[#DDE3FF] bg-white p-5 lg:p-6">
           <h2 id="hub-summary" className="text-lg font-extrabold text-[#131517] mb-2">

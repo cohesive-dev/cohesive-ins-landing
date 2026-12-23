@@ -11,10 +11,10 @@ import {
   PRICE_BINDS,
   PRICE_DATA_UPDATED,
   PRICE_DATA_WINDOW,
-  PRICE_STATES,
   PRICE_SUMMARY,
   type BandRow,
 } from "@/lib/seo/roof-tree-price-data";
+import { LINE_QUOTES, STATE_PRICES, STATE_PRICES_WINDOW, type LineStat } from "@/lib/seo/roof-tree-state-prices";
 import { tradePrice } from "@/lib/seo/trade-prices";
 import type { PageContent } from "@/lib/seo/data";
 import { CONTRACTOR_STATE_SLUGS, contractorStateBuildable, getContractorState } from "@/lib/seo/contractor-states";
@@ -60,7 +60,16 @@ const ABBR_TO_SLUG: Record<string, string> = Object.fromEntries(
   CONTRACTOR_STATE_SLUGS.map((s) => [getContractorState(s)?.abbr, s]).filter(([a]) => a) as [string, string][],
 );
 
-export type HubStateRow = { name: string; href: string; businesses: number; occLow: number | null; cmLow: number | null };
+export type HubStateRow = {
+  name: string; href: string; businesses: number;
+  occLow: number | null; occMedian: number | null; occN: number;
+  cmLow: number | null; cmMedian: number | null; cmN: number;
+};
+// Competitor-gap build (Kevin 2026-12-23 "Sure for both"): cost by coverage, workers' comp, method and reviewer.
+export type HubCoverageCost = { line: string; seen: string; rated: string };
+export type HubWc = { h: string; paras: string[]; links: { label: string; href: string }[] };
+// Date this hub's copy was last reviewed (shown on the page and as dateModified in the Article JSON-LD).
+export const HUB_REVIEWED = "2026-12-23";
 export type HubBandRow = BandRow;
 
 export type TradeHub = {
@@ -77,6 +86,10 @@ export type TradeHub = {
   bandNote: string;
   stateNote: string;
   binds: { form: string; count: number; median: number; low: number }[];
+  costByCoverage: HubCoverageCost[];
+  costByCoverageNote: string;
+  wc: HubWc;
+  method: string[];
   coverages: { name: string; desc: string }[];
   // Short H2 answers under the summary for the head searches the hub shows for but does not yet rank on (2026-12-23,
   // Kevin approved "remember to use our cheapest prices": tree $1,371/yr, roofing from $1,795/yr).
@@ -86,11 +99,50 @@ export type TradeHub = {
   replaces: RegExp;
 };
 
+// Per-state low and median (roof-tree-state-prices.ts, Kevin 2026-12-23): rows with at least five businesses quoted;
+// a form quoted for fewer than five of them is shown and labelled as a small sample.
 function hubStates(slug: HubSlug, key: "roof" | "tree"): HubStateRow[] {
-  return PRICE_STATES[key]
-    .filter((r) => tradePrice(slug, r.abbr) && ABBR_TO_SLUG[r.abbr] && contractorStateBuildable(slug, ABBR_TO_SLUG[r.abbr]))
-    .map((r) => ({ name: r.name, href: `/insurance/${slug}/${ABBR_TO_SLUG[r.abbr]}`, businesses: r.businesses, occLow: r.occLow, cmLow: r.cmLow }));
+  return STATE_PRICES[key]
+    .filter((r) => r.businesses >= 5 && tradePrice(slug, r.abbr) && ABBR_TO_SLUG[r.abbr] && contractorStateBuildable(slug, ABBR_TO_SLUG[r.abbr]))
+    .map((r) => ({
+      name: getContractorState(ABBR_TO_SLUG[r.abbr])?.name ?? r.abbr,
+      href: `/insurance/${slug}/${ABBR_TO_SLUG[r.abbr]}`,
+      businesses: r.businesses,
+      occLow: r.occ?.low ?? null, occMedian: r.occ?.median ?? null, occN: r.occ?.n ?? 0,
+      cmLow: r.cm?.low ?? null, cmMedian: r.cm?.median ?? null, cmN: r.cm?.n ?? 0,
+    }));
 }
+
+// Lowest real price in one state for a trade (state pages; Kevin 2026-12-23). Undefined where we have no quote or the
+// state is price-free.
+export function stateLowest(key: "roof" | "tree", abbr: string): { occ: number | null; cm: number | null; businesses: number } | undefined {
+  const r = STATE_PRICES[key].find((x) => x.abbr === abbr);
+  if (!r || (!r.occ && !r.cm)) return undefined;
+  return { occ: r.occ?.low ?? null, cm: r.cm?.low ?? null, businesses: r.businesses };
+}
+export const STATE_WINDOW = `${shortDate(STATE_PRICES_WINDOW.start)} to ${shortDate(STATE_PRICES_WINDOW.end)}, 2026`;
+
+const span = (l: LineStat) => (l.first && l.last ? `${shortDate(l.first)} to ${shortDate(l.last)}, 2026` : "");
+// A coverage figure only where 5 or more businesses were quoted (never a competitor number).
+function lineCost(line: string, l: LineStat, noun: string, rated: string, none: string): HubCoverageCost {
+  return l.businesses >= 5 && l.median != null && l.low != null
+    ? { line, seen: `Median ${usd(l.median)} a year, lowest ${usd(l.low)} (${l.businesses} ${noun} quoted, ${span(l)})`, rated }
+    : { line, seen: `${none}, quote needed${l.businesses ? ` (fewer than 5 ${noun} quoted so far)` : ""}`, rated };
+}
+
+const WC_LINKS = {
+  ncci: { label: "Ohio BWC: NCCI classification of industries (OAC 4123-17-04 appendix)", href: "https://codes.ohio.gov/assets/laws/administrative-code/pdfs/4123/0/17/4123-17-04_FF_A_APP2_20260526_1320.pdf" },
+  texas: { label: "Texas Department of Insurance, DWC: employer coverage", href: "https://www.tdi.texas.gov/wc/employer/index.html" },
+  ohio: { label: "Ohio Bureau of Workers' Compensation", href: "https://info.bwc.ohio.gov/" },
+  washington: { label: "Washington L&I: workers' compensation insurance", href: "https://lni.wa.gov/insurance/" },
+  northDakota: { label: "North Dakota Workforce Safety & Insurance", href: "https://www.workforcesafety.com/" },
+  wyoming: { label: "Wyoming Department of Workforce Services: workers' compensation", href: "https://dws.wyo.gov/dws-division/workers-compensation/" },
+};
+const WC_COMMON = [
+  "Workers' comp is priced per $100 of payroll: each class code has a rate set for your state, the rate is multiplied by your payroll in that class divided by 100, and an experience modification moves it up or down once you have enough history. Policies are audited after the term, so the final premium follows your actual payroll.",
+  "In Texas, private employers can choose to carry workers' comp, but it is not required in most cases. Employers without it (non-subscribers) must notify their employees and the Texas Department of Insurance, Division of Workers' Compensation. Many general contractors still require a certificate before you start.",
+  "In Ohio, Washington, North Dakota and Wyoming, the workers' comp the state requires comes from the state fund, so private carriers and brokers, including us, can't sell it there. Get it from the state agency.",
+];
 
 function bindStats(key: "roof" | "tree") {
   return (["occurrence", "claims-made"] as const)
@@ -119,13 +171,38 @@ function roofHub(): TradeHub {
     title: `Roofing Insurance Cost 2026: From ${whole(cm)}/yr | Cohesive`,
     metaDescription: `Roofing insurance cost in 2026: from ${usd(cm)}/yr claims-made or ${usd(occ)}/yr occurrence GL (about ${monthly(occ)}/mo), most common ${usd(q.since.occurrence)}, from ${n} real roofer quotes. Prices by state and revenue, coverage explained, fast quotes.`,
     heroH1: "Roofing Insurance Cost in 2026: Real Quotes by State and Revenue",
-    heroSub: `Roofers get $1M/$2M general liability from ${usd(cm)} a year claims-made or ${usd(occ)} occurrence, covering residential and commercial roofing. See what ${n} roofing businesses were quoted, by state and by revenue, then get your own quote in minutes.`,
+    heroSub: `From about ${monthly(cm)}/mo: ${usd(cm)} a year for $1M/$2M claims-made general liability, or ${usd(occ)} occurrence (about ${monthly(occ)}/mo), residential and commercial roofing included. See what ${n} roofing businesses were quoted, by state and by revenue, then get your own quote in minutes.`,
     summary,
     states,
     bands: b,
     bandNote: `Median and lowest $1M/$2M general liability quote by the gross revenue each quote was rated on, ${WINDOW}. "n" is the number of roofing businesses quoted in that band.`,
-    stateNote: `Lowest $1M/$2M quote in each state where we quoted at least five roofing businesses, ${WINDOW}. Your state not listed? Your state page still has the local rules and a quote form.`,
+    stateNote: `Lowest and median $1M/$2M general liability quote in each state where we quoted at least five roofing businesses, ${STATE_WINDOW}, cheapest quote per business and form; "n" is the number of businesses quoted in that form, and fewer than five is marked as a small sample. State is read from the insured address on each quote letter. Your state not listed? Your state page still has the local rules and a quote form.`,
     binds,
+    costByCoverage: [
+      { line: "General liability ($1M/$2M)", seen: `From ${usd(cm)} a year claims-made (about ${monthly(cm)}/mo) or ${usd(occ)} occurrence (about ${monthly(occ)}/mo) (${n} roofing businesses quoted, ${WINDOW})`, rated: "On revenue, subcontracted costs, residential vs commercial share and claims. Claims-made and occurrence are labelled separately." },
+      lineCost("Workers' comp", LINE_QUOTES.roof_wc, "roofing businesses", "Per $100 of payroll by class code (roofing usually NCCI 5551, office-only staff 8810), times your experience mod. The spread is wide because payroll is: small owner-run crews sit near the low end, crews with large roofing payroll near the top.", "Priced on payroll"),
+      lineCost("Commercial auto", LINE_QUOTES.roof_auto, "roofing businesses", "On the vehicles (trucks, trailers), drivers and their records, garaging location and how far you travel.", "Priced on vehicles and drivers"),
+      lineCost("Tools and equipment (inland marine)", LINE_QUOTES.roof_im, "roofing businesses", "On the value of the tools and equipment you insure, scheduled or as a blanket limit, and the deductible.", "Priced on equipment value"),
+      lineCost("Umbrella", LINE_QUOTES.roof_umb, "roofing businesses", "On the limit you add and the policies underneath it (general liability, auto, employer's liability).", "Priced on the limit and underlying policies"),
+    ],
+    costByCoverageNote: "Cheapest quote per business. A number is shown only where we quoted at least five roofing businesses for that coverage; we never use other sites' figures. Workers' comp and equipment figures are from businesses whose names show they are roofing companies.",
+    wc: {
+      h: "Workers' comp for roofers: class 5551 and how it is rated",
+      paras: [
+        "Roofing payroll is classified as NCCI class 5551, Roofing, all kinds, and drivers, in the NCCI classification index the Ohio Bureau of Workers' Compensation publishes. Office staff who never go on a job site are usually rated as clerical office employees, class 8810, at a much lower rate, so send roofer and office payroll separately.",
+        ...WC_COMMON,
+        LINE_QUOTES.roof_wc.businesses >= 5 && LINE_QUOTES.roof_wc.median != null
+          ? `What we have seen: workers' comp for ${LINE_QUOTES.roof_wc.businesses} roofing businesses we quoted ${span(LINE_QUOTES.roof_wc)} came in at a median ${usd(LINE_QUOTES.roof_wc.median)} a year, lowest ${usd(LINE_QUOTES.roof_wc.low)}. That reflects their payroll, not a rate for yours.`
+          : "We have not quoted enough roofing workers' comp policies to publish a figure, so we quote it on your payroll.",
+      ],
+      links: [WC_LINKS.ncci, WC_LINKS.texas, WC_LINKS.ohio, WC_LINKS.washington, WC_LINKS.northDakota, WC_LINKS.wyoming],
+    },
+    method: [
+      `General liability: the cheapest $1M per occurrence / $2M aggregate quote per business and policy form for ${n} roofing businesses we quoted ${WINDOW} (data updated ${longDate(PRICE_DATA_UPDATED)}). Claims-made and occurrence are labelled; "bound" means a policy we wrote, "quote" means a real quote.`,
+      `By state: ${STATE_WINDOW}, state from the insured address on each quote letter, low and median with counts.`,
+      "Other coverages: cheapest quote per business, shown only with five or more businesses quoted.",
+      "Carriers: several admitted and surplus lines carriers and programs that write roofing, reported in aggregate; we do not name a carrier per figure.",
+    ],
     coverages: [
       { name: "General liability: occurrence vs claims-made", desc: `Occurrence covers damage or injury that happens during the policy year, even if the claim comes years later, which matters for a roof that leaks long after you finish. Claims-made covers claims made while the policy is active and costs less (${usd(q.since.claimsMade)} vs ${usd(q.since.occurrence)} on our most common quote), but you need tail coverage if you stop renewing. Many general contractors require occurrence.` },
       { name: "Workers' comp", desc: "Required in almost every state once you have employees, and roofing is one of the highest-rated classes, so it is often the largest line for a crew. It is priced on payroll by role, so send roofer and office payroll separately. Uninsured subcontractors can be charged back to you at audit." },
@@ -169,7 +246,10 @@ function roofHub(): TradeHub {
       },
       {
         q: "Does roofing insurance cost more in some states?",
-        a: `For small roofing businesses, barely. The lowest quote was the same ${usd(q.before.occurrence)} occurrence in ${states.filter((s) => s.occLow === q.before.occurrence).length} of the ${states.length} states in the table on this page. Revenue, subcontracting and commercial work move the price far more than the state does. Workers' comp rates do vary a lot by state.`,
+        a: (() => {
+          const meds = states.filter((s) => s.occN >= 5 && s.occMedian != null).map((s) => s.occMedian as number);
+          return `For small roofing businesses, the starting price is the same almost everywhere, but the typical price moves a little. The lowest quote was the same ${usd(occ)} occurrence in ${states.filter((s) => s.occLow === occ).length} of the ${states.length} states in the table on this page${meds.length ? `, while the median occurrence quote ranged from ${usd(Math.min(...meds))} to ${usd(Math.max(...meds))} across the ${meds.length} states with at least five occurrence quotes` : ""}. Revenue, subcontracting and commercial work move the price far more than the state does. Workers' comp rates do vary a lot by state.`;
+        })(),
       },
     ],
     replaces: /^(How much (does|is) roof(ing|er)( contractor)? insurance cost\??|Who has the cheapest roofing insurance\??)$/i,
@@ -197,13 +277,36 @@ function treeHub(): TradeHub {
     title: `Tree Service Insurance Cost 2026: From ${whole(floor)}/yr | Cohesive`,
     metaDescription: `Tree service insurance cost in 2026: from ${usd(floor)}/yr claims-made (higher deductible), ${usd(std)} standard deductible, most common ${usd(q.since.claimsMade)}. No height limit, cranes and bucket trucks fine. Real quotes from ${n} tree services by state and revenue, arborist costs, fast quotes.`,
     heroH1: "Tree Service Insurance Cost in 2026: Real Quotes by State and Revenue",
-    heroSub: `Tree services and arborists get $1M/$2M claims-made general liability from ${usd(floor)} a year with a higher deductible, or ${usd(std)} at the standard deductible, with no height limit; cranes and bucket trucks are fine. See what ${n} tree services were quoted, by state and by revenue, then get your own quote in minutes.`,
+    heroSub: `From about ${monthly(floor)}/mo: ${usd(floor)} a year for $1M/$2M claims-made general liability with a higher deductible, or ${usd(std)} at the standard deductible (about ${monthly(std)}/mo), for tree services and arborists, with no height limit; cranes and bucket trucks are fine. See what ${n} tree services were quoted, by state and by revenue, then get your own quote in minutes.`,
     summary,
     states,
     bands: b,
     bandNote: `Median and lowest $1M/$2M general liability quote by the gross receipts each quote was rated on, ${WINDOW}. "n" is the number of tree services quoted in that band; small bands are shown as quoted.`,
-    stateNote: `Lowest $1M/$2M quote in each state where we quoted at least five tree services, ${WINDOW}. Your state not listed? Your state page still has the local rules and a quote form.`,
+    stateNote: `Lowest and median $1M/$2M general liability quote in each state where we quoted at least five tree services, ${STATE_WINDOW}, cheapest quote per business and form; "n" is the number of tree services quoted in that form, and fewer than five is marked as a small sample. State is read from the insured address on each quote letter. Your state not listed? Your state page still has the local rules and a quote form.`,
     binds,
+    costByCoverage: [
+      { line: "General liability ($1M/$2M)", seen: `From ${usd(floor)} a year claims-made with a higher deductible (about ${monthly(floor)}/mo), ${usd(std)} at the standard deductible (about ${monthly(std)}/mo) (${n} tree services quoted, ${WINDOW})`, rated: "On gross receipts, the split between trimming, removal and stump work, working height, crane and utility work, and claims. Claims-made and occurrence are labelled separately." },
+      lineCost("Workers' comp", LINE_QUOTES.tree_wc, "tree services", "Per $100 of payroll by class code (tree work is usually NCCI 0106, climbers and ground crew alike; office-only staff 8810), times your experience mod.", "Priced on payroll"),
+      lineCost("Commercial auto", LINE_QUOTES.tree_auto, "tree services", "On the vehicles (bucket trucks, chip trucks, pickups, trailers), drivers and their records, garaging location and radius.", "Priced on vehicles and drivers"),
+      lineCost("Tools and equipment (inland marine)", LINE_QUOTES.tree_im, "tree services", "On the value of the chippers, stump grinders, saws and gear you insure, scheduled or as a blanket limit, and the deductible. The spread follows the equipment value insured.", "Priced on equipment value"),
+      lineCost("Umbrella", LINE_QUOTES.tree_umb, "tree services", "On the limit you add and the policies underneath it (general liability, auto, employer's liability).", "Priced on the limit and underlying policies"),
+    ],
+    costByCoverageNote: "Cheapest quote per business. A number is shown only where we quoted at least five tree services for that coverage; we never use other sites' figures. Workers' comp and equipment figures are from businesses whose names show they are tree companies.",
+    wc: {
+      h: "Workers' comp for tree services: class 0106 and how it is rated",
+      paras: [
+        "Tree work is classified as NCCI class 0106, Tree pruning, spraying, repairing, all operations and drivers, in the NCCI classification index the Ohio Bureau of Workers' Compensation publishes; stump removal by tree contractors falls under it too. The class covers all operations, so climbers and ground crew are normally rated in the same class; what changes the premium is how much payroll sits in it. Office staff who never go on a job site are usually rated as clerical office employees, class 8810, so send field and office payroll separately.",
+        ...WC_COMMON,
+        "We have not quoted enough tree service workers' comp policies to publish a figure, so we quote it on your payroll.",
+      ],
+      links: [WC_LINKS.ncci, WC_LINKS.texas, WC_LINKS.ohio, WC_LINKS.washington, WC_LINKS.northDakota, WC_LINKS.wyoming],
+    },
+    method: [
+      `General liability: the cheapest $1M per occurrence / $2M aggregate quote per business and policy form for ${n} tree services we quoted ${WINDOW} (data updated ${longDate(PRICE_DATA_UPDATED)}). The ${usd(floor)} and ${usd(std)} prices are claims-made and were bound by tree services; claims-made and occurrence are labelled.`,
+      `By state: ${STATE_WINDOW}, state from the insured address on each quote letter, low and median with counts.`,
+      "Other coverages: cheapest quote per business, shown only with five or more businesses quoted.",
+      "Carriers: several admitted and surplus lines carriers and programs that write tree work, reported in aggregate; we do not name a carrier per figure.",
+    ],
     coverages: [
       { name: "General liability: claims-made vs occurrence", desc: `Claims-made covers claims made while the policy is active and is the cheaper form for tree work (${usd(q.since.claimsMade)} vs ${usd(q.since.occurrence)} on our most common quote). Occurrence covers anything that happened during the policy year, even if the claim comes later, with no tail to buy when you stop renewing. Some property managers and general contractors require occurrence.` },
       { name: "No height limit, cranes and bucket trucks", desc: `Our ${usd(q.since.claimsMade)} claims-made quote has no height limit, and cranes and bucket trucks are fine. Many tree policies restrict height or exclude crane work, so check the proposal for a height restriction, crane wording and work near power lines before you take a big removal.` },
@@ -274,7 +377,27 @@ function treeHub(): TradeHub {
       },
       {
         q: "Does tree service insurance cost more in some states?",
-        a: `For small tree services, no. The lowest claims-made quote was the same in every one of the ${states.length} states in the table on this page. Receipts, removal work and claims move the price far more than the state. Workers' comp rates do vary by state.`,
+        a: (() => {
+          const lowSame = states.filter((s) => s.cmLow === std).length;
+          const meds = states.filter((s) => s.cmN >= 5 && s.cmMedian != null).map((s) => s.cmMedian as number);
+          return `For small tree services, barely. The lowest standard-deductible claims-made quote was the same ${usd(std)} in ${lowSame} of the ${states.length} states in the table on this page${meds.length ? `, and the median claims-made quote ranged from ${usd(Math.min(...meds))} to ${usd(Math.max(...meds))} across the ${meds.length} states with at least five claims-made quotes` : ""}. Receipts, removal work and claims move the price far more than the state. Workers' comp rates do vary by state.`;
+        })(),
+      },
+      {
+        q: "Does tree service insurance cover work near power lines?",
+        a: "It depends on the policy. Many tree general liability policies exclude or limit work within a set distance of energized lines, and utility line clearance is often rated separately or written only by certain carriers. Tell us if you do any utility or line-clearance work, or storm work near lines, so the quote covers it; then check the proposal for power line wording before you take the job.",
+      },
+      {
+        q: "Are chippers and bucket trucks covered?",
+        a: "Not by general liability. Bucket trucks, chip trucks and the pickups that tow chippers need commercial auto, which covers driving and the vehicle. The chipper, stump grinder and other equipment are covered for theft and damage under inland marine (tools and equipment). Ask that the auto policy lists every truck and trailer, and that the equipment schedule or blanket limit matches what your gear is worth.",
+      },
+      {
+        q: "Does a landscaping policy cover tree work?",
+        a: "Usually not beyond small trimming. Landscaping policies are rated for mowing and planting and commonly limit tree work by height or exclude removal, climbing and crane work. If you take tree removals or climb, get a policy rated for tree work so a claim isn't refused for being outside your classification.",
+      },
+      {
+        q: "Do TCIA, ISA or OSHA credentials lower tree service insurance?",
+        a: "They can help. ISA arborist certification, TCIA accreditation and OSHA safety training show a carrier that your crew is trained, which can help with underwriting and pricing, especially on workers' comp and larger removals. Include them with your application. We don't yet have enough of our own quotes to say by how much.",
       },
     ],
     replaces: /^(How much (does|is) tree(-| )service insurance cost\??|How much does tree trimming insurance cost\??|Who offers the lowest insurance rates for a small tree trimming business\??)$/i,
