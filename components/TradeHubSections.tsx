@@ -110,6 +110,16 @@ export default function TradeHubSections({ slug, part }: { slug: HubSlug; part: 
         </div>
       </section>
 
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-6" aria-label={slug === "roofer" ? "Roofing insurance cost answers" : "Tree service insurance cost answers"}>
+        <div className="grid gap-4 md:grid-cols-2">
+          {hub.answers.map((x) => (
+            <div key={x.id} className="rounded-lg border border-slate-200 bg-white p-4">
+              <h2 id={x.id} className="text-lg font-extrabold text-[#131517] mb-1">{x.h}</h2>
+              <p className="text-sm leading-relaxed text-[#3B3D40]">{x.p}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

@@ -78,6 +78,9 @@ export type TradeHub = {
   stateNote: string;
   binds: { form: string; count: number; median: number; low: number }[];
   coverages: { name: string; desc: string }[];
+  // Short H2 answers under the summary for the head searches the hub shows for but does not yet rank on (2026-12-23,
+  // Kevin approved "remember to use our cheapest prices": tree $1,371/yr, roofing from $1,795/yr).
+  answers: { id: string; h: string; p: string }[];
   faqs: { q: string; a: string }[];
   // Questions already on the page that the hub FAQs replace (same intent, older wording).
   replaces: RegExp;
@@ -128,6 +131,18 @@ function roofHub(): TradeHub {
       { name: "Umbrella", desc: "Adds limits on top of general liability, auto and employer's liability. Commercial and multi-family jobs often ask for $2M to $5M total, which an umbrella reaches more cheaply than raising each policy." },
       { name: "Additional insured and waivers", desc: "General contractors and property managers usually require additional insured status for ongoing and completed work, often primary and non-contributory with a waiver of subrogation. These are endorsements on the policy, not just wording on a certificate." },
     ],
+    answers: [
+      {
+        id: "roofing-insurance-cost-per-month",
+        h: "Roofing insurance cost per month",
+        p: `Roofing general liability starts at about ${monthly(q.before.occurrence)} a month: ${usd(q.before.occurrence)} a year for $1M/$2M occurrence, residential and commercial roofing included. Our most common roofing quote since November 16, 2026, ${usd(q.since.occurrence)} a year, is about ${monthly(q.since.occurrence)} a month. These are annual premiums divided by 12; many carriers offer monthly installments, and a financed plan can cost more in total than paying in full.`,
+      },
+      {
+        id: "cheapest-roofing-insurance",
+        h: "Cheapest roofing insurance",
+        p: `The cheapest roofing general liability we have quoted is ${usd(q.before.occurrence)} a year (about ${monthly(q.before.occurrence)} a month) for $1M/$2M occurrence, covering residential and commercial roofing. Claims-made can cost less but needs tail coverage if you stop renewing, and many general contractors require occurrence. We compare several carriers that write roofing on one application, so you see the lowest price your business qualifies for.`,
+      },
+    ],
     faqs: [
       {
         q: "How much does roofing insurance cost?",
@@ -140,6 +155,10 @@ function roofHub(): TradeHub {
       {
         q: "What is the cheapest roofing insurance?",
         a: `The lowest occurrence general liability price we quote roofers is ${usd(q.before.occurrence)} a year for $1M/$2M, about ${monthly(q.before.occurrence)} a month, covering residential and commercial roofing; the most common quote since November 16, 2026 is ${usd(q.since.occurrence)}. Claims-made can cost less but needs tail coverage if you stop renewing, and some general contractors require occurrence. No carrier is cheapest for every roofer, so we compare several on the same application.`,
+      },
+      {
+        q: "How much is roofing insurance per month?",
+        a: `About ${monthly(q.before.occurrence)} a month for $1M/$2M occurrence general liability (${usd(q.before.occurrence)} a year), residential and commercial roofing included; our most common roofing quote since November 16, 2026 is about ${monthly(q.since.occurrence)} a month (${usd(q.since.occurrence)} a year). Workers' comp, auto and equipment coverage are extra.`,
       },
       {
         q: "How do I get roofing insurance quotes?",
@@ -185,6 +204,33 @@ function treeHub(): TradeHub {
       { name: "Inland marine (equipment)", desc: "Covers chippers, stump grinders, saws and climbing gear against theft and damage on site or in transit. It is priced on what the equipment is worth, separate from general liability." },
       { name: "Umbrella", desc: "Adds limits above general liability, auto and employer's liability. Municipal, utility and commercial contracts often ask for more than $1M, and an umbrella is usually the cheapest way to get there." },
     ],
+    answers: [
+      {
+        id: "how-much-is-tree-service-insurance",
+        h: "How much is tree service insurance?",
+        p: `${usd(q.since.claimsMade)} a year for $1M/$2M claims-made general liability, with no height limit; cranes and bucket trucks are fine. That is our most common tree service quote since November 16, 2026, across ${n} tree services we quoted ${WINDOW}. Workers' comp, commercial auto and equipment coverage are priced separately.`,
+      },
+      {
+        id: "tree-service-insurance-cost-per-month",
+        h: "Tree service insurance cost per month",
+        p: `About ${monthly(q.since.claimsMade)} a month: ${usd(q.since.claimsMade)} a year for $1M/$2M claims-made general liability. Occurrence, most commonly ${usd(q.since.occurrence)} a year, is about ${monthly(q.since.occurrence)} a month. These are annual premiums divided by 12; many carriers offer monthly installments, and a financed plan can cost more in total than paying in full.`,
+      },
+      {
+        id: "arborist-insurance-cost",
+        h: "Arborist insurance cost",
+        p: `Arborists are rated as tree work, so the same price applies: ${usd(q.since.claimsMade)} a year (about ${monthly(q.since.claimsMade)} a month) for $1M/$2M claims-made general liability. Consulting-only arborists who never climb or cut can need professional liability as well, so tell us how much of your work is consulting, pruning and removal.`,
+      },
+      {
+        id: "tree-removal-insurance",
+        h: "Tree removal insurance",
+        p: `Tree removal is quoted in the same tree service class as trimming, most commonly ${usd(q.since.claimsMade)} a year claims-made with no height limit; cranes and bucket trucks are fine. Many tree policies restrict height or exclude crane work, so check the proposal for height, crane and power line wording before a big removal. Your share of removals, working heights, crew and claims move the price.`,
+      },
+      {
+        id: "tree-trimming-insurance",
+        h: "Tree trimming insurance",
+        p: `Tree trimming and pruning crews get the same general liability price as removal: most commonly ${usd(q.since.claimsMade)} a year for $1M/$2M claims-made, about ${monthly(q.since.claimsMade)} a month. Send your split between trimming, removal and stump grinding so the quote matches your work.`,
+      },
+    ],
     faqs: [
       {
         q: "How much does tree service insurance cost?",
@@ -205,6 +251,14 @@ function treeHub(): TradeHub {
       {
         q: "What is the cheapest tree service insurance?",
         a: `Our most common general liability quote for tree services is ${usd(q.since.claimsMade)} a year for $1M/$2M claims-made, with no height limit. No single carrier is cheapest for every crew, so we compare several that write tree work on the same application, and check height and crane terms, not just the premium.`,
+      },
+      {
+        q: "How much is tree service insurance per month?",
+        a: `About ${monthly(q.since.claimsMade)} a month for $1M/$2M claims-made general liability (${usd(q.since.claimsMade)} a year), no height limit. Occurrence is about ${monthly(q.since.occurrence)} a month (${usd(q.since.occurrence)} a year). Workers' comp, auto and equipment coverage are extra.`,
+      },
+      {
+        q: "Do I need separate tree removal insurance?",
+        a: `No. Removal is quoted in the same tree service general liability class as trimming, most commonly ${usd(q.since.claimsMade)} a year claims-made with no height limit, and cranes and bucket trucks are fine. Check any proposal for height, crane and power line restrictions before you take removal work.`,
       },
       {
         q: "How do I get tree service insurance quotes?",
